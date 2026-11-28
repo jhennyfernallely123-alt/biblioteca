@@ -27,4 +27,15 @@ class BookFactory extends Factory
             'notes' => null,
         ];
     }
+
+    public function universeOnly(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'shelf_id' => null,
+            'is_universe_only' => true,
+            'position' => 0,
+            'band' => 0,
+            'band_position' => 0,
+        ]);
+    }
 }

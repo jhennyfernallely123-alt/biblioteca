@@ -25,19 +25,24 @@ class User extends Authenticatable
         'theme' => 'light',
     ];
 
-public function shelves(): HasMany
-{
-    return $this->hasMany(Shelf::class)->orderBy('position');
-}
+    public function shelves(): HasMany
+    {
+        return $this->hasMany(Shelf::class)->orderBy('position');
+    }
 
-public function literaryUniverses(): HasMany
-{
-    return $this->hasMany(LiteraryUniverse::class)->orderBy('name');
-}
+    public function literaryUniverses(): HasMany
+    {
+        return $this->hasMany(LiteraryUniverse::class)->orderBy('name');
+    }
 
     public function books(): HasMany
     {
         return $this->hasMany(Book::class);
+    }
+
+    public function libraryBooks(): HasMany
+    {
+        return $this->hasMany(Book::class)->where('is_universe_only', false);
     }
 
     public function catalogBooks(): HasMany

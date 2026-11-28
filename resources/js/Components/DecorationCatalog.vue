@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import DecorationArt from './DecorationArt.vue';
 import CategoryIcon from './CategoryIcon.vue';
@@ -15,46 +15,53 @@ const CATEGORIES = [
     {
         key: 'table',
         items: [
-            { kind: 'cup', color: 'cream' },
-            { kind: 'tea_set', color: 'cream' },
-            { kind: 'music_box', color: 'forest' },
+            { kind: 'cup' },
+            { kind: 'tea_set' },
+            { kind: 'music_box' },
         ],
     },
     {
         key: 'plants',
         items: [
-            { kind: 'roses', color: 'rose' },
-            { kind: 'plant', color: 'green' },
+            { kind: 'roses' },
+            { kind: 'plant' },
+            { kind: 'vase' },
         ],
     },
     {
         key: 'light',
         items: [
-            { kind: 'candle', color: 'gold' },
-            { kind: 'lamp', color: 'gold' },
+            { kind: 'candle' },
+            { kind: 'lamp' },
+            { kind: 'lantern' },
         ],
     },
     {
         key: 'curios',
         items: [
-            { kind: 'hourglass', color: 'gold' },
-            { kind: 'crystal_ball', color: 'rose' },
-            { kind: 'skull', color: 'cream' },
-            { kind: 'cage', color: 'gold' },
-            { kind: 'astrolabe', color: 'gold' },
-            { kind: 'quill', color: 'gold' },
+            { kind: 'hourglass' },
+            { kind: 'crystal_ball' },
+            { kind: 'skull' },
+            { kind: 'cage' },
+            { kind: 'astrolabe' },
+            { kind: 'quill' },
+            { kind: 'clock' },
+            { kind: 'magnifying_glass' },
+            { kind: 'key' },
+            { kind: 'globe' },
+            { kind: 'typewriter' },
         ],
     },
     {
         key: 'keepsakes',
         items: [
-            { kind: 'cat', color: 'clay' },
-            { kind: 'photo_frame', color: 'clay' },
+            { kind: 'cat' },
+            { kind: 'photo_frame' },
+            { kind: 'open_book' },
+            { kind: 'owl' },
         ],
     },
 ];
-
-const COLORS = ['rose', 'cream', 'green', 'forest', 'gold', 'clay'];
 
 const FILTERS = [
     { key: 'all' },
@@ -75,23 +82,6 @@ const visibleItems = computed(() => {
     return CATEGORIES.find((category) => category.key === activeCategory.value)?.items ?? [];
 });
 
-const COLOR_CLASS = {
-    rose: 'bg-malva',
-    cream: 'bg-crema',
-    green: 'bg-salvia',
-    forest: 'bg-bosque',
-    gold: 'bg-laton',
-    clay: 'bg-terracota',
-};
-
-const chosen = reactive(
-    Object.fromEntries(
-        CATEGORIES.flatMap((category) => category.items).map((item) => [item.kind, item.color])
-    )
-);
-
-const openPalette = ref(null);
-
 const placedByKind = computed(() => {
     const groups = {};
 
@@ -109,15 +99,6 @@ function placedFor(kind) {
     return placedByKind.value[kind] ?? [];
 }
 
-function togglePalette(kind) {
-    openPalette.value = openPalette.value === kind ? null : kind;
-}
-
-function chooseColor(kind, color) {
-    chosen[kind] = color;
-    openPalette.value = null;
-}
-
 function nameFor(kind) {
     return t(`ui.decoration_${kind}`);
 }
@@ -129,7 +110,7 @@ function filterLabel(key) {
 function add(item) {
     router.post(
         '/decorations',
-        { kind: item.kind, color: chosen[item.kind] },
+        { kind: item.kind, color: 'cream' },
         { preserveScroll: true }
     );
 }
@@ -178,48 +159,13 @@ function removeLast(kind) {
                 :data-decoration-card="item.kind"
             >
                 <div class="relative mb-3 flex h-32 items-end justify-center rounded-control bg-surface-raised p-2 pl-10">
-                    <DecorationArt :kind="item.kind" :color="chosen[item.kind]" class="h-full w-full" />
+                    <DecorationArt :kind="item.kind" class="h-full w-full" />
 
                     <p class="pointer-events-none absolute inset-y-1 left-1 flex w-7 items-center justify-center">
                         <span class="max-h-full overflow-hidden rounded-control bg-scrim/60 px-1 py-2 text-center font-serif text-sm leading-tight text-dorado [writing-mode:vertical-rl]">
                             {{ nameFor(item.kind) }}
                         </span>
                     </p>
-
-                    <button
-                        type="button"
-                        class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full border border-edge transition-shadow hover:ring-2 hover:ring-secondary hover:ring-offset-2 hover:ring-offset-surface-raised"
-                        :class="COLOR_CLASS[chosen[item.kind]]"
-                        :data-color-toggle="item.kind"
-                        :aria-label="t('ui.decoration_color')"
-                        :aria-expanded="openPalette === item.kind"
-                        aria-haspopup="true"
-                        :title="t('ui.decoration_color')"
-                        @click="togglePalette(item.kind)"
-                    />
-                </div>
-
-                <div
-                    v-if="openPalette === item.kind"
-                    class="absolute right-4 top-12 z-10 grid grid-cols-3 gap-2 rounded-card border border-edge bg-surface-raised p-2 shadow-card"
-                    role="group"
-                    :data-color-palette="item.kind"
-                    :aria-label="t('ui.decoration_color')"
-                    @keydown.esc="openPalette = null"
-                >
-                    <button
-                        v-for="color in COLORS"
-                        :key="color"
-                        type="button"
-                        class="h-5 w-5 rounded-full border border-edge transition-shadow"
-                        :class="[COLOR_CLASS[color], chosen[item.kind] === color ? 'ring-2 ring-secondary ring-offset-2 ring-offset-surface-raised' : '']"
-                        :data-color="item.kind"
-                        :data-color-key="color"
-                        :aria-label="t(`ui.color_${color}`)"
-                        :aria-pressed="chosen[item.kind] === color"
-                        :title="t(`ui.color_${color}`)"
-                        @click="chooseColor(item.kind, color)"
-                    />
                 </div>
 
                 <button

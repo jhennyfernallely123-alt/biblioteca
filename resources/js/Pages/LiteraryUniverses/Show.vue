@@ -1,53 +1,14 @@
 <script setup>
-import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useI18n } from '@/i18n';
 
-const props = defineProps({
+defineProps({
     universe: { type: Object, required: true },
     books: { type: Array, required: true },
 });
 
 const { t } = useI18n();
-
-const readCount = computed(
-    () => props.books.filter((book) => book.reading_status === 'finished').length,
-);
-
-const progress = computed(() => {
-    if (props.books.length === 0) {
-        return 0;
-    }
-
-    const total = props.books.reduce((sum, book) => sum + (Number(book.reading_progress) || 0), 0);
-
-    return Math.round(total / props.books.length);
-});
-
-function statusClass(status) {
-    if (status === 'finished') {
-        return 'bg-success/10 text-success';
-    }
-
-    if (status === 'reading') {
-        return 'bg-accent-soft text-accent-strong';
-    }
-
-    return 'bg-surface-sunken text-ink-muted';
-}
-
-function statusLabel(status) {
-    if (status === 'finished') {
-        return t('ui.status_finished');
-    }
-
-    if (status === 'reading') {
-        return t('ui.status_reading');
-    }
-
-    return t('ui.status_none');
-}
 </script>
 
 <template>
@@ -89,23 +50,9 @@ function statusLabel(status) {
                             {{ universe.description }}
                         </p>
 
-                        <div class="mt-4 grid grid-cols-3 gap-2">
-                            <div class="rounded-control bg-surface-raised px-3 py-2">
-                                <span class="block font-serif text-lg leading-none text-heading">{{ universe.total_books }}</span>
-                                <span class="mt-1 block text-[11px] uppercase tracking-wide text-ink-soft">{{ t('ui.universe_books_label') }}</span>
-                            </div>
-                            <div class="rounded-control bg-surface-raised px-3 py-2">
-                                <span class="block font-serif text-lg leading-none text-heading">{{ readCount }}</span>
-                                <span class="mt-1 block text-[11px] uppercase tracking-wide text-ink-soft">{{ t('ui.universe_read_label') }}</span>
-                            </div>
-                            <div class="rounded-control bg-surface-raised px-3 py-2">
-                                <span class="block font-serif text-lg leading-none text-heading">{{ progress }}%</span>
-                                <span class="mt-1 block text-[11px] uppercase tracking-wide text-ink-soft">{{ t('ui.universe_progress_short') }}</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken">
-                            <div class="h-full rounded-full bg-accent transition-all" :style="{ width: progress + '%' }"></div>
+                        <div class="mt-4 inline-flex rounded-control bg-surface-raised px-3 py-2">
+                            <span class="font-serif text-lg leading-none text-heading">{{ universe.total_books }}</span>
+                            <span class="ml-2 self-center text-[11px] uppercase tracking-wide text-ink-soft">{{ t('ui.universe_books_label') }}</span>
                         </div>
                     </div>
                 </div>
@@ -148,15 +95,6 @@ function statusLabel(status) {
                         <span v-if="book.publisher || book.published_year" class="mt-0.5 block truncate text-xs text-ink-soft">
                             {{ [book.publisher, book.published_year].filter(Boolean).join(' · ') }}
                         </span>
-
-                        <div class="mt-1.5 flex items-center gap-2">
-                            <span class="rounded px-1.5 py-0.5 text-[11px] font-medium" :class="statusClass(book.reading_status)">
-                                {{ statusLabel(book.reading_status) }}
-                            </span>
-                            <span v-if="book.reading_progress > 0" class="h-1.5 w-16 overflow-hidden rounded-full bg-surface-sunken">
-                                <span class="block h-full rounded-full bg-accent" :style="{ width: book.reading_progress + '%' }"></span>
-                            </span>
-                        </div>
                     </div>
                 </li>
             </ol>

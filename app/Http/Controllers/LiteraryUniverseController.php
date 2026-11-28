@@ -8,18 +8,32 @@ use App\Models\Book;
 use App\Models\LiteraryUniverse;
 use App\Models\LiteraryUniverseBook;
 use App\Models\User;
+use App\Services\CoverService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LiteraryUniverseController extends Controller
 {
+    public function __construct(private CoverService $covers) {}
+
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', LiteraryUniverse::class);
 
         $masterIds = User::query()->where('is_master', true)->pluck('id');
+
+        $libraryBooks = $request->user()
+            ->libraryBooks()
+            ->get(['id', 'source_book_id', 'title', 'author', 'isbn']);
+
+        $sourceIds = $libraryBooks->pluck('source_book_id')->filter()->flip();
+        $isbns = $libraryBooks->pluck('isbn')->filter()->flip();
+        $libraryKeys = $libraryBooks
+            ->mapWithKeys(fn (Book $book) => [$this->libraryKey($book->title, $book->author) => true]);
 
         return Inertia::render('LiteraryUniverses/Index', [
             'canManage' => $request->user()->isMaster(),
@@ -32,7 +46,7 @@ class LiteraryUniverseController extends Controller
                 ->with('books')
                 ->orderBy('name')
                 ->get()
-                ->map(function (LiteraryUniverse $universe) {
+                ->map(function (LiteraryUniverse $universe) use ($sourceIds, $isbns, $libraryKeys) {
                     $first = $universe->books->first();
 
                     return [
@@ -44,16 +58,23 @@ class LiteraryUniverseController extends Controller
                         'total_books' => $universe->books_count,
                         'cover_url' => $first?->cover_path ? route('covers.show', $first, false) : null,
                         'books' => $universe->books
-                            ->map(fn (Book $book) => [
-                                'id' => $book->id,
-                                'reading_order' => $book->pivot->reading_order,
-                                'title' => $book->title,
-                                'author' => $book->author,
-                                'rating' => $book->rating,
-                                'cover_url' => $book->cover_path
-                                    ? route('covers.show', $book, false)
-                                    : null,
-                            ])
+                            ->map(function (Book $book) use ($sourceIds, $isbns, $libraryKeys) {
+                                $inLibrary = $sourceIds->has($book->id)
+                                    || ($book->isbn && $isbns->has($book->isbn))
+                                    || $libraryKeys->has($this->libraryKey($book->title, $book->author));
+
+                                return [
+                                    'id' => $book->id,
+                                    'reading_order' => $book->pivot->reading_order,
+                                    'title' => $book->title,
+                                    'author' => $book->author,
+                                    'rating' => $book->rating,
+                                    'in_library' => $inLibrary,
+                                    'cover_url' => $book->cover_path
+                                        ? route('covers.show', $book, false)
+                                        : null,
+                                ];
+                            })
                             ->values()
                             ->all(),
                     ];
@@ -87,8 +108,6 @@ class LiteraryUniverseController extends Controller
                 'isbn' => $ub->book->isbn,
                 'publisher' => $ub->book->publisher,
                 'published_year' => $ub->book->published_year,
-                'reading_status' => $ub->book->readingStatus(),
-                'reading_progress' => $ub->book->readingProgress(),
             ])->sortBy('reading_order')->values()->all(),
         ]);
     }
@@ -173,9 +192,23 @@ class LiteraryUniverseController extends Controller
     {
         $this->authorize('delete', $universe);
 
-        $universe->delete();
+        $books = $universe->books()->get();
+
+        DB::transaction(fn () => $universe->delete());
+
+        foreach ($books as $book) {
+            if ($book->is_universe_only && ! $book->literaryUniverses()->exists()) {
+                $this->covers->delete($book->cover_path);
+                $book->delete();
+            }
+        }
 
         return redirect()->route('literary-universes.index')
             ->with('success', __('ui.universe_deleted'));
+    }
+
+    private function libraryKey(?string $title, ?string $author): string
+    {
+        return Str::lower(trim((string) $title).'|'.trim((string) $author));
     }
 }

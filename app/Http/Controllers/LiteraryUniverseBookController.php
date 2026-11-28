@@ -17,6 +17,12 @@ use Illuminate\Validation\ValidationException;
 
 class LiteraryUniverseBookController extends Controller
 {
+    public function __construct(
+        private CoverService $covers,
+        private BookPlacementService $placement,
+        private DefaultShelvesService $defaultShelves,
+    ) {}
+
     public function available(Request $request, LiteraryUniverse $universe): JsonResponse
     {
         $this->authorize('manageBooks', $universe);
@@ -31,6 +37,7 @@ class LiteraryUniverseBookController extends Controller
 
         $books = $request->user()
             ->books()
+            ->library()
             ->when($data['q'] ?? null, function ($query, string $term) {
                 $query->where(function ($query) use ($term) {
                     $query->where('title', 'like', "%{$term}%")
@@ -96,6 +103,11 @@ class LiteraryUniverseBookController extends Controller
                     ->increment('reading_order');
             }
 
+            Book::whereIn('id', $bookIds)->update([
+                'shelf_id' => null,
+                'is_universe_only' => true,
+            ]);
+
             foreach ($bookIds as $bookId) {
                 LiteraryUniverseBook::create([
                     'literary_universe_id' => $universe->id,
@@ -134,7 +146,75 @@ class LiteraryUniverseBookController extends Controller
                 ->decrement('reading_order');
         });
 
+        if ($book->is_universe_only && ! $book->literaryUniverses()->exists()) {
+            $this->covers->delete($book->cover_path);
+            $book->delete();
+        }
+
         return back()->with('success', __('ui.universe_book_removed'));
+    }
+
+    public function addToLibrary(Request $request, LiteraryUniverse $universe, Book $book): RedirectResponse
+    {
+        $this->authorize('view', $universe);
+
+        abort_unless($book->is_universe_only, 404);
+        abort_unless($universe->books()->whereKey($book->id)->exists(), 404);
+
+        $user = $request->user();
+        $shelf = $user->shelves()->orderBy('position')->orderBy('id')->first();
+
+        if (! $shelf) {
+            $this->defaultShelves->createFor($user);
+            $shelf = $user->shelves()->orderBy('position')->orderBy('id')->first();
+        }
+
+        $existing = $user->books()
+            ->library()
+            ->where(function ($query) use ($book) {
+                $query->where('source_book_id', $book->id);
+
+                if ($book->isbn) {
+                    $query->orWhere('isbn', $book->isbn);
+                }
+
+                $query->orWhere(function ($query) use ($book) {
+                    $query->where('title', $book->title)
+                        ->where('author', $book->author);
+                });
+            })
+            ->first();
+
+        if ($existing) {
+            if (! $existing->source_book_id) {
+                $existing->update(['source_book_id' => $book->id]);
+            }
+
+            return back()->with('success', __('ui.universe_already_in_library'));
+        }
+
+        DB::transaction(function () use ($book, $shelf, $user) {
+            $nextBand = $this->placement->nextBand($user);
+
+            $user->books()->create([
+                'shelf_id' => $shelf->id,
+                'source_book_id' => $book->id,
+                'position' => $this->placement->nextPosition($shelf->id),
+                'band' => $nextBand['band'],
+                'band_position' => $nextBand['position'],
+                'view_mode' => $user->default_view_mode ?? 'covers',
+                'title' => $book->title,
+                'author' => $book->author,
+                'isbn' => $book->isbn,
+                'publisher' => $book->publisher,
+                'published_year' => $book->published_year,
+                'cover_path' => $book->cover_path
+                    ? $this->covers->copy($book->cover_path)
+                    : null,
+            ]);
+        });
+
+        return back()->with('success', __('ui.universe_added_to_library'));
     }
 
     public function reorder(Request $request, LiteraryUniverse $universe): RedirectResponse
@@ -182,7 +262,7 @@ class LiteraryUniverseBookController extends Controller
         return back()->with('success', __('ui.universe_reordered'));
     }
 
-    public function fromLookup(Request $request, BookPlacementService $placement, CoverService $covers, LiteraryUniverse $universe): JsonResponse
+    public function fromLookup(Request $request, LiteraryUniverse $universe): JsonResponse
     {
         $this->authorize('manageBooks', $universe);
 
@@ -198,21 +278,11 @@ class LiteraryUniverseBookController extends Controller
         ]);
 
         $user = $request->user();
-        $shelf = $user->shelves()->first();
-
-        if (! $shelf) {
-            app(DefaultShelvesService::class)->createFor($user);
-            $shelf = $user->shelves()->first();
-        }
-
         $linked = $universe->universeBooks()->pluck('book_id')->all();
 
-        $added = DB::transaction(function () use ($request, $universe, $user, $shelf, $placement, $covers, $linked): array {
+        $added = DB::transaction(function () use ($request, $universe, $user, $linked): array {
             $added = [];
             $position = (int) $universe->books()->max('reading_order') + 1;
-            $nextBand = $placement->nextBand($user);
-            $band = $nextBand['band'];
-            $bandPosition = $nextBand['position'];
 
             foreach ($request->input('books') as $input) {
                 $title = trim((string) ($input['title'] ?? ''));
@@ -226,11 +296,12 @@ class LiteraryUniverseBookController extends Controller
                 $book = null;
 
                 if ($isbn) {
-                    $book = $user->books()->where('isbn', $isbn)->first();
+                    $book = $user->books()->universeOnly()->where('isbn', $isbn)->first();
                 }
 
                 if (! $book) {
                     $book = $user->books()
+                        ->universeOnly()
                         ->where('title', $title)
                         ->when($author !== '', fn ($q) => $q->where('author', $author))
                         ->first();
@@ -241,18 +312,15 @@ class LiteraryUniverseBookController extends Controller
 
                     if (! empty($input['cover_url'])) {
                         try {
-                            $coverPath = $covers->storeFromUrl($input['cover_url']);
+                            $coverPath = $this->covers->storeFromUrl($input['cover_url']);
                         } catch (\Throwable $e) {
                             $coverPath = null;
                         }
                     }
 
                     $book = $user->books()->create([
-                        'shelf_id' => $shelf->id,
-                        'position' => $placement->nextPosition($shelf->id),
-                        'band' => $band,
-                        'band_position' => $bandPosition,
-                        'view_mode' => $user->default_view_mode ?? 'covers',
+                        'shelf_id' => null,
+                        'is_universe_only' => true,
                         'title' => $title,
                         'author' => $author === '' ? null : $author,
                         'isbn' => $isbn,
@@ -260,14 +328,9 @@ class LiteraryUniverseBookController extends Controller
                         'published_year' => $input['published_year'] ?? null,
                         'cover_path' => $coverPath,
                     ]);
-
-                    if (++$bandPosition >= Book::BOOKS_PER_BAND) {
-                        $band++;
-                        $bandPosition = 0;
-                    }
                 }
 
-                if (in_array($book->id, $linked)) {
+                if (in_array($book->id, $linked, true)) {
                     continue;
                 }
 

@@ -13,7 +13,8 @@ class Decoration extends Model
     public const KINDS = [
         'cup', 'roses', 'plant', 'candle', 'hourglass', 'crystal_ball', 'lamp',
         'cat', 'skull', 'cage', 'astrolabe', 'tea_set', 'music_box', 'quill',
-        'photo_frame',
+        'photo_frame', 'vase', 'lantern', 'clock', 'magnifying_glass', 'key',
+        'globe', 'typewriter', 'open_book', 'owl',
     ];
 
     public const COLORS = ['rose', 'cream', 'green', 'forest', 'gold', 'clay'];

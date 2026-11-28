@@ -1474,11 +1474,18 @@ body.book-dragging .decoration-drag-source {
   filter: drop-shadow(0 4px 4px rgb(0 0 0 / 30%));
 }
 
+.library-sticker__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 30%));
+}
+
 .library-sticker__cut {
   fill: var(--color-crema);
 }
 
-.library-sticker__art *,
 .library-sticker__locked * {
   stroke-linecap: round;
   stroke-linejoin: round;

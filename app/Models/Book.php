@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,9 +16,10 @@ class Book extends Model
     public const BOOKS_PER_BAND = 5;
 
     protected $fillable = [
-        'shelf_id', 'catalog_book_id', 'position', 'band', 'band_position', 'view_mode', 'title', 'author',
-        'isbn', 'publisher', 'published_year', 'total_pages', 'current_page', 'cover_path',
-        'rating', 'spice_rating', 'heart_rating', 'drop_rating', 'crystal_rating', 'notes',
+        'shelf_id', 'is_universe_only', 'source_book_id', 'catalog_book_id', 'position', 'band',
+        'band_position', 'view_mode', 'title', 'author', 'isbn', 'publisher', 'published_year',
+        'total_pages', 'current_page', 'cover_path', 'rating', 'spice_rating', 'heart_rating',
+        'drop_rating', 'crystal_rating', 'notes',
     ];
 
     protected function casts(): array
@@ -33,7 +35,18 @@ class Book extends Model
             'heart_rating' => 'integer',
             'drop_rating' => 'integer',
             'crystal_rating' => 'integer',
+            'is_universe_only' => 'boolean',
         ];
+    }
+
+    public function scopeLibrary(Builder $query): Builder
+    {
+        return $query->where('is_universe_only', false);
+    }
+
+    public function scopeUniverseOnly(Builder $query): Builder
+    {
+        return $query->where('is_universe_only', true);
     }
 
     public function user(): BelongsTo
@@ -44,6 +57,11 @@ class Book extends Model
     public function shelf(): BelongsTo
     {
         return $this->belongsTo(Shelf::class);
+    }
+
+    public function sourceBook(): BelongsTo
+    {
+        return $this->belongsTo(Book::class, 'source_book_id');
     }
 
     public function catalogBook(): BelongsTo

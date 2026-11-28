@@ -17,6 +17,7 @@ const search = ref('');
 const activeType = ref('all');
 const expandedId = ref(null);
 const deleting = ref(null);
+const addingBookId = ref(null);
 
 const types = computed(() => {
     const seen = new Map();
@@ -43,6 +44,21 @@ const filtered = computed(() => {
 
 function toggle(id) {
     expandedId.value = expandedId.value === id ? null : id;
+}
+
+function addToLibrary(universe, book) {
+    if (addingBookId.value !== null) {
+        return;
+    }
+
+    addingBookId.value = book.id;
+
+    router.post(`/universes/${universe.id}/books/${book.id}/add-to-library`, {}, {
+        preserveScroll: true,
+        onFinish: () => {
+            addingBookId.value = null;
+        },
+    });
 }
 
 function confirmDelete(universe) {
@@ -250,6 +266,20 @@ function destroy() {
                                             :model-value="book.rating"
                                             :label="t('ui.rating_stars')"
                                         />
+
+                                        <button
+                                            v-if="!book.in_library"
+                                            type="button"
+                                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dorado/40 bg-crema text-dorado shadow-soft transition-colors hover:border-accent hover:text-accent disabled:cursor-wait disabled:opacity-60"
+                                            :disabled="addingBookId === book.id"
+                                            :aria-label="t('ui.universe_add_to_library')"
+                                            :title="t('ui.universe_add_to_library')"
+                                            @click="addToLibrary(universe, book)"
+                                        >
+                                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path d="M10 4v12M4 10h12" stroke-linecap="round" />
+                                            </svg>
+                                        </button>
                                     </article>
                                 </div>
 

@@ -5,27 +5,21 @@ import DecorationArt from '../DecorationArt.vue';
 const KINDS = [
     'cup', 'roses', 'plant', 'candle', 'hourglass', 'crystal_ball', 'lamp',
     'cat', 'skull', 'cage', 'astrolabe', 'tea_set', 'music_box', 'quill',
-    'photo_frame',
+    'photo_frame', 'vase', 'lantern', 'clock', 'magnifying_glass', 'key',
+    'globe', 'typewriter', 'open_book', 'owl',
 ];
 
 describe('DecorationArt', () => {
-    it('dibuja cada tipo de objeto', () => {
+    it('muestra la imagen PNG de cada tipo, sin SVG ni estado bloqueado', () => {
         for (const kind of KINDS) {
-            const wrapper = mount(DecorationArt, { props: { kind, color: 'rose' } });
+            const wrapper = mount(DecorationArt, { props: { kind, color: 'cream' } });
 
-            expect(wrapper.find('svg').exists()).toBe(true);
+            expect(wrapper.element.tagName).toBe('IMG');
+            expect(wrapper.attributes('src')).toBe(`/assets/decorations/${kind}.png`);
+            expect(wrapper.attributes('alt')).toBe('');
+            expect(wrapper.attributes('loading')).toBe('lazy');
+            expect(wrapper.classes()).toContain('object-contain');
+            expect(wrapper.find('svg').exists()).toBe(false);
         }
-    });
-
-    it('pinta el color elegido con los tokens existentes', () => {
-        const wrapper = mount(DecorationArt, { props: { kind: 'cup', color: 'gold' } });
-
-        expect(wrapper.find('svg').attributes('style')).toContain('--color-laton');
-    });
-
-    it('usa un color de reserva si el color no existe', () => {
-        const wrapper = mount(DecorationArt, { props: { kind: 'cup', color: 'neon' } });
-
-        expect(wrapper.find('svg').attributes('style')).toContain('--color-crema');
     });
 });

@@ -16,9 +16,9 @@ class BookPlacementService
 
     public function nextBand(User $user): array
     {
-        $last = $user->books()->orderByDesc('band')->first(['band']);
+        $last = $user->books()->library()->orderByDesc('band')->first(['band']);
         $band = $last?->band ?? 0;
-        $count = $user->books()->where('band', $band)->count();
+        $count = $user->books()->library()->where('band', $band)->count();
 
         if ($count >= Book::BOOKS_PER_BAND) {
             return ['band' => $band + 1, 'position' => 0];

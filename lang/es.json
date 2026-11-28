@@ -108,6 +108,15 @@
     "ui.decoration_color": "Color",
     "ui.decoration_crystal_ball": "Bola de cristal",
     "ui.decoration_cup": "Taza",
+    "ui.decoration_clock": "Reloj",
+    "ui.decoration_globe": "Globo terráqueo",
+    "ui.decoration_key": "Llave antigua",
+    "ui.decoration_lantern": "Farol",
+    "ui.decoration_magnifying_glass": "Lupa",
+    "ui.decoration_open_book": "Libro abierto",
+    "ui.decoration_owl": "Búho",
+    "ui.decoration_typewriter": "Máquina de escribir",
+    "ui.decoration_vase": "Jarrón",
     "ui.decoration_filter_all": "Todos",
     "ui.decoration_hourglass": "Reloj de arena",
     "ui.decoration_lamp": "Lámpara",
@@ -391,5 +400,8 @@
     "ui.universe_available_empty": "No hay libros que coincidan con tu búsqueda.",
     "ui.universe_available_none": "Ya tienes todos tus libros en esta colección.",
     "ui.universe_load_error": "No se pudieron cargar los libros. Inténtalo de nuevo.",
-    "ui.universe_loading": "Cargando libros..."
+    "ui.universe_loading": "Cargando libros...",
+    "ui.universe_add_to_library": "Agregar a mi biblioteca",
+    "ui.universe_added_to_library": "Libro agregado a tu biblioteca.",
+    "ui.universe_already_in_library": "Ese libro ya está en tu biblioteca."
 }

@@ -33,3 +33,6 @@ GUIAS
 
 # Documentación de proyecto (se mantiene local, no se sube)
 /docs
+
+# Assets 3D locales del pipeline de decoraciones
+/tools/decorations/.cache/

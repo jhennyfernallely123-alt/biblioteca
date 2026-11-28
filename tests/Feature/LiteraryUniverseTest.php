@@ -417,7 +417,7 @@ it('completa el flujo de crear, agregar, ordenar, quitar y persistir', function 
 
     $this->actingAs($user)->getJson(route('literary-universes.books.available', $universe))
         ->assertOk()
-        ->assertJsonCount(3, 'books');
+        ->assertJsonCount(1, 'books');
 
     $this->actingAs($user)->patch(route('literary-universes.reorder', $universe), [
         'orders' => [
@@ -527,7 +527,7 @@ it('agrega libros desde una búsqueda externa al universo', function () {
     ])->assertCreated();
 
     expect($universe->fresh()->books()->count())->toBe(2);
-    expect($user->fresh()->books()->count())->toBe(2);
+    expect($user->fresh()->libraryBooks()->count())->toBe(0);
 
     $orders = $universe->fresh()->universeBooks()->pluck('reading_order', 'book_id');
     $hobbit = $user->fresh()->books()->where('title', 'El hobbit')->first();
@@ -537,12 +537,16 @@ it('agrega libros desde una búsqueda externa al universo', function () {
     expect($orders[$duna->id])->toBe(2);
     expect($hobbit->isbn)->toBe('9788445002452');
     expect($duna->isbn)->toBeNull();
+    expect($hobbit->shelf_id)->toBeNull();
+    expect($hobbit->is_universe_only)->toBeTrue();
+    expect($duna->shelf_id)->toBeNull();
+    expect($duna->is_universe_only)->toBeTrue();
 });
 
 it('no duplica un libro que ya está en el universo', function () {
     $user = User::factory()->master()->create();
     $universe = LiteraryUniverse::factory()->for($user)->create();
-    $existing = Book::factory()->for($user)->create(['title' => 'Ya existe', 'isbn' => '111']);
+    $existing = Book::factory()->for($user)->universeOnly()->create(['title' => 'Ya existe', 'isbn' => '111']);
 
     $universe->books()->attach($existing->id, ['reading_order' => 1]);
 
@@ -575,9 +579,12 @@ it('no crea un libro duplicado en la biblioteca si ya existe', function () {
         ],
     ])->assertCreated();
 
-    expect($user->fresh()->books()->count())->toBe(1);
+    expect($user->fresh()->books()->count())->toBe(2);
+    expect($user->fresh()->libraryBooks()->count())->toBe(1);
     expect($universe->fresh()->books()->count())->toBe(1);
-    expect($universe->fresh()->books()->first()->id)->toBe($existing->id);
+    expect($universe->fresh()->books()->first()->id)->not->toBe($existing->id);
+    expect($universe->fresh()->books()->first()->is_universe_only)->toBeTrue();
+    expect($universe->fresh()->books()->first()->shelf_id)->toBeNull();
 });
 
 it('no permite agregar libros desde búsqueda a quien no es master', function () {

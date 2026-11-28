@@ -1,0 +1,363 @@
+[
+  {
+    "kind": "cup",
+    "query": "ceramic cup",
+    "assetId": "threedassets:bakery-and-cafe-cup-and-saucer-01dd63c2",
+    "title": "Ceramic cup and saucer (Cafe, Bakery and Coffee Bar)",
+    "url": "https://3dassets.dev/assets/bakery-and-cafe-cup-and-saucer-01dd63c2",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "cup.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "tea_set",
+    "query": "teapot",
+    "assetId": "threedassets:ceramics-pottery-studio-lidded-teapot-84ca5c9a",
+    "title": "Lidded Teapot (Ceramics Pottery Studio)",
+    "url": "https://3dassets.dev/assets/ceramics-pottery-studio-lidded-teapot-84ca5c9a",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "tea_set.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "music_box",
+    "query": "music box",
+    "assetId": "threedassets:scavengers-loot-library-music-box-b7dc763b",
+    "title": "Music Box (Scavenger’s Loot Library)",
+    "url": "https://3dassets.dev/assets/scavengers-loot-library-music-box-b7dc763b",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "music_box.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "roses",
+    "query": "rose flowers",
+    "assetId": "threedassets:dense-temperate-forest-flora-dog-rose-22f0b1a0",
+    "title": "Dog Rose (Dense Temperate Forest Flora)",
+    "url": "https://3dassets.dev/assets/dense-temperate-forest-flora-dog-rose-22f0b1a0",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "roses.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "plant",
+    "query": "potted plant",
+    "assetId": "threedassets:care-home-and-day-room-potted-plant-640d140c",
+    "title": "Potted Plant (Care Home and Day Room)",
+    "url": "https://3dassets.dev/assets/care-home-and-day-room-potted-plant-640d140c",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "plant.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "candle",
+    "query": "candle",
+    "assetId": "threedassets:candlemaking-and-soap-workshop-finished-pillar-candle-d0d4c6c3",
+    "title": "Finished Pillar Candle (Candlemaking and Soap Workshop)",
+    "url": "https://3dassets.dev/assets/candlemaking-and-soap-workshop-finished-pillar-candle-d0d4c6c3",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "candle.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "lamp",
+    "query": "desk lamp",
+    "assetId": "threedassets:computers-and-desk-gadgets-desk-lamp-articulated-1b79faf9",
+    "title": "Articulated desk lamp (Computers and Desk Gadgets)",
+    "url": "https://3dassets.dev/assets/computers-and-desk-gadgets-desk-lamp-articulated-1b79faf9",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "lamp.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "hourglass",
+    "query": "hourglass",
+    "assetId": "threedassets:tabletop-game-components-hourglass-b4819602",
+    "title": "Tabletop hourglass (Board Game Pieces, Dice and Tokens)",
+    "url": "https://3dassets.dev/assets/tabletop-game-components-hourglass-b4819602",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "hourglass.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "crystal_ball",
+    "query": "glass ball",
+    "assetId": "grab3d:crystal-ball",
+    "title": "Crystal Ball",
+    "url": "https://grab3d.com/models/props/crystal-ball/",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "crystal_ball.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "skull",
+    "query": "skull",
+    "assetId": "threedassets:human-anatomy-and-education-kit-skull-with-jaw-f8a2f789",
+    "title": "Skull With Jaw (Human Anatomy and Education Kit)",
+    "url": "https://3dassets.dev/assets/human-anatomy-and-education-kit-skull-with-jaw-f8a2f789",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "skull.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "cage",
+    "query": "bird cage",
+    "assetId": "threedassets:pet-shop-and-grooming-salon-bird-cage-and-stand-44c8fd9f",
+    "title": "Bird cage on a stand, empty (Pet Shop and Grooming Salon)",
+    "url": "https://3dassets.dev/assets/pet-shop-and-grooming-salon-bird-cage-and-stand-44c8fd9f",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "cage.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "astrolabe",
+    "query": "compass",
+    "assetId": "threedassets:bookbinding-and-paper-mill-divider-compass-f4f75f0f",
+    "title": "Divider Compass (Bookbinding and Paper Mill)",
+    "url": "https://3dassets.dev/assets/bookbinding-and-paper-mill-divider-compass-f4f75f0f",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "astrolabe.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    },
+    "note": "Sustitución: se buscó \"astrolabe\" y se usó \"compass\""
+  },
+  {
+    "kind": "quill",
+    "query": "quill and ink",
+    "assetId": "threedassets:medieval-monastery-and-scriptorium-quill-and-inkhorn-s-1f609365",
+    "title": "Quill And Inkhorn Set (Medieval Monastery and Scriptorium)",
+    "url": "https://3dassets.dev/assets/medieval-monastery-and-scriptorium-quill-and-inkhorn-s-1f609365",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "quill.glb",
+    "camera": {
+      "azimuth": 0.3,
+      "elevation": 0.2,
+      "distance": 2.2
+    }
+  },
+  {
+    "kind": "cat",
+    "query": "cat figurine",
+    "assetId": "threedassets:pixel-modern-apartments-cat-on-cushion-50597578",
+    "title": "Cat On Cushion (Pixel Modern Apartments)",
+    "url": "https://3dassets.dev/assets/pixel-modern-apartments-cat-on-cushion-50597578",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "cat.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "photo_frame",
+    "query": "wooden picture frame",
+    "assetId": "grab3d:picture-frame",
+    "title": "Picture Frame",
+    "url": "https://grab3d.com/models/props/picture-frame/",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "photo_frame.glb",
+    "camera": {
+      "azimuth": 0,
+      "elevation": 0.12,
+      "distance": 2.2
+    }
+  },
+  {
+    "kind": "vase",
+    "query": "ceramic vase",
+    "assetId": "threedassets:ceramics-pottery-studio-narrow-neck-vase-553cdaea",
+    "title": "Narrow Neck Vase (Ceramics Pottery Studio)",
+    "url": "https://3dassets.dev/assets/ceramics-pottery-studio-narrow-neck-vase-553cdaea",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "vase.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "lantern",
+    "query": "lantern",
+    "assetId": "threedassets:lantern-watch-hanging-wall-lantern",
+    "title": "Lantern Watch Hanging Wall Lantern",
+    "url": "https://3dassets.dev/assets/lantern-watch-hanging-wall-lantern",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "lantern.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "clock",
+    "query": "antique clock",
+    "assetId": "threedassets:printing-press-and-newspaper-office-wall-clock-909613c1",
+    "title": "Wall Clock (Printing Press and Newspaper Office)",
+    "url": "https://3dassets.dev/assets/printing-press-and-newspaper-office-wall-clock-909613c1",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "clock.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "magnifying_glass",
+    "query": "magnifying glass",
+    "assetId": "grab3d:magnifying-glass",
+    "title": "Magnifying Glass",
+    "url": "https://grab3d.com/models/props/magnifying-glass/",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "magnifying_glass.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "key",
+    "query": "antique key",
+    "assetId": "threedassets:pickups-and-collectibles-key-floating-45567257",
+    "title": "Floating key (Pickups and Collectibles)",
+    "url": "https://3dassets.dev/assets/pickups-and-collectibles-key-floating-45567257",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "key.glb",
+    "camera": {
+      "azimuth": 0.2,
+      "elevation": 0.1,
+      "distance": 2.2
+    }
+  },
+  {
+    "kind": "globe",
+    "query": "world globe map",
+    "assetId": "threedassets:fantasy-cartographers-map-printing-guild-rotating-fant-336c5b51",
+    "title": "Rotating Fantasy Globe (Fantasy Cartographers Map Printing Guild)",
+    "url": "https://3dassets.dev/assets/fantasy-cartographers-map-printing-guild-rotating-fant-336c5b51",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "globe.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "typewriter",
+    "query": "typewriter",
+    "assetId": "threedassets:printing-press-and-newspaper-office-typewriter-7b14f380",
+    "title": "Typewriter (Printing Press and Newspaper Office)",
+    "url": "https://3dassets.dev/assets/printing-press-and-newspaper-office-typewriter-7b14f380",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "typewriter.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  },
+  {
+    "kind": "open_book",
+    "query": "open book",
+    "assetId": "threedassets:public-library-and-reading-garden-public-library-and-r-69567958",
+    "title": "Picture Book (Public Library and Reading Garden)",
+    "url": "https://3dassets.dev/assets/public-library-and-reading-garden-public-library-and-r-69567958",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "open_book.glb",
+    "camera": {
+      "azimuth": 0,
+      "elevation": 0.45,
+      "distance": 2.2
+    }
+  },
+  {
+    "kind": "owl",
+    "query": "owl bird",
+    "assetId": "threedassets:birds-and-reptiles-hd-snowy-owl-257f670d",
+    "title": "Snowy owl (Birds and Reptiles HD)",
+    "url": "https://3dassets.dev/assets/birds-and-reptiles-hd-snowy-owl-257f670d",
+    "license": "CC0",
+    "attributionRequired": false,
+    "file": "owl.glb",
+    "camera": {
+      "azimuth": 0.6,
+      "elevation": 0.25,
+      "distance": 2.4
+    }
+  }
+]

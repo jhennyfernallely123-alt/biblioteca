@@ -19,7 +19,7 @@ describe('DecorationCatalog', () => {
         mocks.delete.mockClear();
     });
 
-    it('muestra la barra de categorías y los quince objetos en «Todos»', () => {
+    it('muestra la barra de categorías y los veinticuatro objetos en «Todos»', () => {
         const wrapper = mount(DecorationCatalog, { props: { decorations: [] } });
 
         const filters = wrapper.findAll('[data-category-filter]');
@@ -34,7 +34,7 @@ describe('DecorationCatalog', () => {
         ]);
         expect(filters[0].attributes('aria-pressed')).toBe('true');
         expect(wrapper.findAll('[data-category-filter] svg')).toHaveLength(6);
-        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(15);
+        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(24);
     });
 
     it('filtra el catálogo al elegir una categoría', async () => {
@@ -47,12 +47,13 @@ describe('DecorationCatalog', () => {
         expect(cards.map((card) => card.attributes('data-decoration-card'))).toEqual([
             'roses',
             'plant',
+            'vase',
         ]);
         expect(wrapper.find('[data-category-filter="plants"]').attributes('aria-pressed')).toBe('true');
 
         await wrapper.find('[data-category-filter="all"]').trigger('click');
 
-        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(15);
+        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(24);
     });
 
     it('muestra el catálogo y añade con el color por defecto', async () => {
@@ -69,27 +70,23 @@ describe('DecorationCatalog', () => {
         );
     });
 
-    it('añade con el color elegido', async () => {
+    it('muestra los nueve tipos nuevos', () => {
         const wrapper = mount(DecorationCatalog, { props: { decorations: [] } });
 
+        for (const kind of [
+            'vase', 'lantern', 'clock', 'magnifying_glass', 'key',
+            'globe', 'typewriter', 'open_book', 'owl',
+        ]) {
+            expect(wrapper.find(`[data-decoration-card="${kind}"]`).exists()).toBe(true);
+        }
+    });
+
+    it('no muestra controles de color', () => {
+        const wrapper = mount(DecorationCatalog, { props: { decorations: [] } });
+
+        expect(wrapper.find('[data-color-toggle="cup"]').exists()).toBe(false);
         expect(wrapper.find('[data-color-palette="cup"]').exists()).toBe(false);
-
-        await wrapper.find('[data-color-toggle="cup"]').trigger('click');
-
-        expect(wrapper.find('[data-color-palette="cup"]').exists()).toBe(true);
-
-        await wrapper.find('[data-color="cup"][data-color-key="gold"]').trigger('click');
-
-        expect(wrapper.find('[data-color-palette="cup"]').exists()).toBe(false);
-        expect(wrapper.find('[data-color-toggle="cup"]').attributes('aria-expanded')).toBe('false');
-
-        await wrapper.find('[data-decoration-add="cup"]').trigger('click');
-
-        expect(mocks.post).toHaveBeenCalledWith(
-            '/decorations',
-            { kind: 'cup', color: 'gold' },
-            { preserveScroll: true }
-        );
+        expect(wrapper.find('[data-color="cup"][data-color-key="gold"]').exists()).toBe(false);
     });
 
     it('no muestra el listado de objetos colocados', () => {

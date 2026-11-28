@@ -267,3 +267,33 @@ it('entrega solo las decoraciones propias en el módulo de decoraciones', functi
             ->where('decorations.0.kind', 'plant')
             ->where('decorations.0.shelf.name', 'Mi estantería'));
 });
+
+it('el catálogo tiene veinticuatro tipos', function () {
+    expect(Decoration::KINDS)->toHaveCount(24);
+});
+
+it('acepta los nueve tipos nuevos de decoración', function (string $kind) {
+    Shelf::factory()->for($this->user)->create([
+        'name' => 'Mi estantería',
+        'position' => 0,
+    ]);
+
+    $this->post(route('decorations.store'), ['kind' => $kind, 'color' => 'cream'])
+        ->assertRedirect()
+        ->assertSessionHas('success', __('ui.decoration_added', [
+            'name' => __('ui.decoration_'.$kind),
+            'shelf' => 'Mi estantería',
+        ]));
+
+    expect($this->user->decorations()->sole()->kind)->toBe($kind);
+})->with([
+    'vase',
+    'lantern',
+    'clock',
+    'magnifying_glass',
+    'key',
+    'globe',
+    'typewriter',
+    'open_book',
+    'owl',
+]);

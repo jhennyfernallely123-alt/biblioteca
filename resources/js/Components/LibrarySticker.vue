@@ -17,7 +17,15 @@ const current = computed(() => stickers[props.sticker] ?? stickers.maquina_libro
         :class="{ 'library-sticker--locked': locked }"
         :style="{ width: `${size}px`, height: `${size}px` }"
     >
-        <svg class="library-sticker__svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <img
+            v-if="!locked"
+            class="library-sticker__image"
+            :src="current.image"
+            alt=""
+            draggable="false"
+        >
+
+        <svg v-else class="library-sticker__svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
             <path
                 class="library-sticker__cut"
                 :d="current.cut"
@@ -27,8 +35,7 @@ const current = computed(() => stickers[props.sticker] ?? stickers.maquina_libro
                 stroke-linejoin="round"
             />
 
-            <g v-if="!locked" class="library-sticker__art" v-html="current.art" />
-            <g v-else class="library-sticker__locked">
+            <g class="library-sticker__locked">
                 <path
                     :d="current.cut"
                     fill="var(--color-surface-raised)"
