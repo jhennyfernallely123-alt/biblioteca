@@ -158,15 +158,17 @@ function removeLast(kind) {
                 class="relative rounded-card border border-edge bg-surface p-3"
                 :data-decoration-card="item.kind"
             >
-                <div class="relative mb-3 flex h-32 items-end justify-center rounded-control bg-surface-raised p-2 pl-10">
+                <div class="relative mb-3 flex h-32 items-end justify-center rounded-control bg-surface-raised p-2">
                     <DecorationArt :kind="item.kind" class="h-full w-full" />
-
-                    <p class="pointer-events-none absolute inset-y-1 left-1 flex w-7 items-center justify-center">
-                        <span class="max-h-full overflow-hidden rounded-control bg-scrim/60 px-1 py-2 text-center font-serif text-sm leading-tight text-dorado [writing-mode:vertical-rl]">
-                            {{ nameFor(item.kind) }}
-                        </span>
-                    </p>
                 </div>
+
+                <p
+                    data-decoration-name
+                    :data-kind="item.kind"
+                    class="mb-3 text-center font-serif text-sm leading-tight text-ink"
+                >
+                    {{ nameFor(item.kind) }}
+                </p>
 
                 <button
                     v-if="placedFor(item.kind).length"

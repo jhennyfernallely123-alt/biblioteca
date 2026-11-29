@@ -54,10 +54,11 @@ const expectedDark = {
     'ink-soft': '#8C82B8',
     heading: '#E8C887',
     'on-accent': '#FFFFFF',
+    'on-accent-gold': '#100D20',
     edge: '#3A3363',
     'edge-strong': '#4A4278',
-    accent: '#E8C887',
-    'accent-strong': '#D4B271',
+    accent: '#D9AD61',
+    'accent-strong': '#C49747',
     'accent-soft': '#3A3350',
     secondary: '#74D8C9',
     'secondary-strong': '#5FC7B8',
@@ -98,6 +99,12 @@ describe('paleta de la aplicación', () => {
         for (const [name, value] of Object.entries(expectedDark)) {
             expect(token(dark, name), name).toBe(value);
         }
+    });
+
+    it('usa el dorado del acceso y texto oscuro solo en botones accent', () => {
+        expect(token(dark, 'accent')).toBe(token(light, 'login-gold'));
+        expect(token(dark, 'on-accent-gold')).toBe(token(light, 'login-night'));
+        expect(css).toMatch(/:root\[data-theme='dark'\] \.bg-accent \{\s*color: var\(--color-on-accent-gold\)/);
     });
 
     it('conserva los colores físicos del mueble', () => {

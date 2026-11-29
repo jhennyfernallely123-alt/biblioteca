@@ -11,6 +11,12 @@ describe('RatingStars', () => {
         expect(wrapper.emitted('update:modelValue')[0]).toEqual([4]);
     });
 
+    it('muestra relleno proporcional para un valor decimal', () => {
+        const wrapper = mount(RatingStars, { props: { modelValue: 3.8 } });
+
+        expect(wrapper.html()).toContain('20%');
+    });
+
     it('dibuja cinco chiles para el picante', () => {
         const wrapper = mount(RatingStars, {
             props: { modelValue: 2, kind: 'chili', label: 'Picante' },

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import FloatingInput from '@/Components/FloatingInput.vue';
 import { useI18n } from '@/i18n';
 
 const props = defineProps({
@@ -85,46 +86,32 @@ onBeforeUnmount(releaseObjectUrl);
             </div>
         </div>
 
-        <div class="min-w-0 flex-1 space-y-1">
-            <input v-model="form.title" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.title_placeholder')">
-            <p v-if="form.errors.title" class="text-xs text-danger">{{ form.errors.title }}</p>
-
-            <input v-model="form.author" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.author_placeholder')">
-            <p v-if="form.errors.author" class="text-xs text-danger">{{ form.errors.author }}</p>
-
-            <input v-model="form.isbn" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.isbn')">
-            <p v-if="form.errors.isbn" class="text-xs text-danger">{{ form.errors.isbn }}</p>
-
-            <input v-model="form.publisher" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.publisher_placeholder')">
-            <p v-if="form.errors.publisher" class="text-xs text-danger">{{ form.errors.publisher }}</p>
-
-            <input v-model.number="form.published_year" type="number" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.year_placeholder')">
-            <p v-if="form.errors.published_year" class="text-xs text-danger">{{ form.errors.published_year }}</p>
+        <div class="min-w-0 flex-1 space-y-3">
+            <FloatingInput v-model="form.title" :label="t('ui.title_placeholder')" :placeholder="t('ui.title_placeholder')" :error="form.errors.title" />
+            <FloatingInput v-model="form.author" :label="t('ui.author_placeholder')" :placeholder="t('ui.author_placeholder')" :error="form.errors.author" />
+            <FloatingInput v-model="form.isbn" :label="t('ui.isbn')" :placeholder="t('ui.isbn')" :error="form.errors.isbn" />
+            <FloatingInput v-model="form.publisher" :label="t('ui.publisher_placeholder')" :placeholder="t('ui.publisher_placeholder')" :error="form.errors.publisher" />
+            <FloatingInput v-model="form.published_year" type="number" number :label="t('ui.year_placeholder')" :placeholder="t('ui.year_placeholder')" :error="form.errors.published_year" />
 
             <template v-if="showShelf">
-                <select v-model="form.shelf_id" class="w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink sm:px-3 sm:py-3 sm:text-base">
+                <FloatingInput v-model="form.shelf_id" as="select" :label="t('ui.shelf')" :error="form.errors.shelf_id">
                     <option v-for="shelf in shelves" :key="shelf.id" :value="shelf.id">
                         {{ shelf.display_name ?? shelf.name }}
                     </option>
-                </select>
+                </FloatingInput>
                 <p class="text-xs text-ink-muted">{{ t('ui.catalog_shelf_help') }}</p>
-                <p v-if="form.errors.shelf_id" class="text-xs text-danger">{{ form.errors.shelf_id }}</p>
             </template>
         </div>
     </div>
 
     <div class="mt-4 space-y-3">
-        <label class="block text-sm text-ink-muted" for="catalog-cover-url">
-            {{ t('ui.catalog_cover_url') }}
-        </label>
-        <input
-            id="catalog-cover-url"
+        <FloatingInput
             v-model="form.cover_url"
             type="url"
-            class="w-full rounded-control border border-edge bg-surface px-3 py-2 text-ink placeholder:text-ink-muted"
+            :label="t('ui.catalog_cover_url')"
             :placeholder="t('ui.catalog_cover_url')"
-        >
-        <p v-if="form.errors.cover_url" class="text-xs text-danger">{{ form.errors.cover_url }}</p>
+            :error="form.errors.cover_url"
+        />
 
         <input
             ref="coverInput"

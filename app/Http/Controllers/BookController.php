@@ -38,7 +38,6 @@ class BookController extends Controller
 
         return Inertia::render('Books/Edit', [
             'book' => $book,
-            'images' => $book->images()->get(['id', 'slot']),
         ]);
     }
 

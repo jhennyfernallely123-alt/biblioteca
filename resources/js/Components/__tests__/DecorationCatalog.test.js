@@ -37,6 +37,16 @@ describe('DecorationCatalog', () => {
         expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(24);
     });
 
+    it('muestra el nombre de forma horizontal y legible', () => {
+        const wrapper = mount(DecorationCatalog, { props: { decorations: [] } });
+        const name = wrapper.find('[data-decoration-name][data-kind="cup"]');
+
+        expect(name.exists()).toBe(true);
+        expect(name.text()).toBe('Taza');
+        expect(name.classes()).toContain('text-center');
+        expect(wrapper.html()).not.toContain('writing-mode:vertical-rl');
+    });
+
     it('filtra el catálogo al elegir una categoría', async () => {
         const wrapper = mount(DecorationCatalog, { props: { decorations: [] } });
 

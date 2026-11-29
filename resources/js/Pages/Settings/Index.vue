@@ -112,9 +112,7 @@ async function applyLanguage() {
         <form class="mb-6 space-y-3 rounded-card border border-edge bg-surface p-4" @submit.prevent="savePassword">
             <h2 class="text-2xl">{{ t('ui.password_heading') }}</h2>
             <FloatingInput v-model="password.current_password" type="password" :label="t('ui.current_password')" :placeholder="t('ui.write_here')" autocomplete="current-password" :error="password.errors.current_password" />
-            <p v-if="password.errors.current_password" class="text-sm text-danger">{{ password.errors.current_password }}</p>
             <FloatingInput v-model="password.password" type="password" :label="t('ui.new_password')" :placeholder="t('ui.write_here')" autocomplete="new-password" :error="password.errors.password" />
-            <p v-if="password.errors.password" class="text-sm text-danger">{{ password.errors.password }}</p>
             <FloatingInput v-model="password.password_confirmation" type="password" :label="t('ui.confirm_password')" :placeholder="t('ui.write_here')" autocomplete="new-password" :error="password.errors.password_confirmation" />
             <button type="submit" class="rounded-control bg-accent px-4 py-2 text-on-accent hover:bg-accent-strong" :disabled="password.processing">
                 {{ t('ui.change_password') }}

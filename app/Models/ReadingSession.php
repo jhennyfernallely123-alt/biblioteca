@@ -10,13 +10,14 @@ class ReadingSession extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'book_id', 'read_on', 'minutes', 'page'];
+    protected $fillable = ['user_id', 'book_id', 'read_on', 'minutes', 'start_page', 'page'];
 
     protected function casts(): array
     {
         return [
             'read_on' => 'date:Y-m-d',
             'minutes' => 'integer',
+            'start_page' => 'integer',
             'page' => 'integer',
         ];
     }

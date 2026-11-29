@@ -29,8 +29,8 @@ const book = {
 };
 
 const sessions = [
-    { id: 5, read_on: '2026-11-03', minutes: 60, page: 84 },
-    { id: 4, read_on: '2026-11-01', minutes: 30, page: 50 },
+    { id: 5, read_on: '2026-11-03', minutes: 60, start_page: 60, page: 84 },
+    { id: 4, read_on: '2026-11-01', minutes: 30, start_page: 30, page: 50 },
 ];
 
 function mountLightbox() {
@@ -59,6 +59,7 @@ describe('ReadingLightbox', () => {
         expect(wrapper.text()).toContain('42%');
         expect(wrapper.text()).toContain('Página 84 de 200');
         expect(wrapper.text()).toContain('3 h 30 min');
+        expect(wrapper.text()).toContain('Páginas 60–84');
         expect(wrapper.findAll('li')).toHaveLength(2);
         expect(mocks.get).toHaveBeenCalledWith('/books/1/reading');
     });
@@ -83,7 +84,8 @@ describe('ReadingLightbox', () => {
 
         expect(mocks.post).toHaveBeenCalledWith('/books/1/reading-sessions', {
             minutes: 1,
-            page: 84,
+            start_page: 84,
+            page: null,
         });
         expect(wrapper.findAll('li')).toHaveLength(3);
     });
@@ -102,25 +104,32 @@ describe('ReadingLightbox', () => {
         expect(wrapper.text()).toContain('demasiado corta');
     });
 
-    it('guarda las páginas totales y la página actual', async () => {
-        mocks.patch.mockResolvedValue({
-            data: { book: { ...book, current_page: 100, progress: 50 } },
+    it('guarda la página inicial y final al pausar', async () => {
+        const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+
+        mocks.post.mockResolvedValue({
+            data: {
+                book: { ...book, current_page: 120, progress: 60 },
+                session: { id: 6, read_on: '2026-11-03', minutes: 1, start_page: 84, page: 120 },
+            },
         });
 
         const wrapper = mountLightbox();
         await flushPromises();
 
         const inputs = wrapper.findAll('input[type="number"]');
-        await inputs[0].setValue(100);
-        await inputs[1].setValue(200);
+        await inputs[0].setValue(84);
+        await inputs[1].setValue(120);
 
-        const button = wrapper.findAll('button').find((item) => item.text() === 'Guardar progreso');
-        await button.trigger('click');
+        await wrapper.find('button[aria-label="Empezar"]').trigger('click');
+        now.mockReturnValue(1_000_000 + 65_000);
+        await wrapper.find('button[aria-label="Pausar y guardar"]').trigger('click');
         await flushPromises();
 
-        expect(mocks.patch).toHaveBeenCalledWith('/books/1/reading', {
-            total_pages: 200,
-            current_page: 100,
+        expect(mocks.post).toHaveBeenCalledWith('/books/1/reading-sessions', {
+            minutes: 1,
+            start_page: 84,
+            page: 120,
         });
     });
 

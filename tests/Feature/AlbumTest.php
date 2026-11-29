@@ -64,6 +64,12 @@ class AlbumTest extends TestCase
                 ->where('items', fn ($items) => ! collect($items)->contains(fn ($item) => $item['key'] === 'alex'))
                 ->where('items', fn ($items) => collect($items)->contains(fn ($item) => $item['key'] === 'maquina_libro' && $item['unlocked'] === true))
                 ->where('items', fn ($items) => collect($items)->contains(fn ($item) => $item['key'] === 'maquina_pluma' && $item['unlocked'] === false))
+                ->where('items', fn ($items) => collect($items)->contains(fn ($item) =>
+                    $item['key'] === 'violet' &&
+                    filled($item['emblem'] ?? null) &&
+                    filled($item['monogram'] ?? null) &&
+                    filled($item['familyLabel'] ?? null)
+                ))
             );
     }
 

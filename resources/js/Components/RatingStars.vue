@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { RATING_ACTIVE, RATING_INACTIVE, ratingShapes, ratingFill, ratingClip } from './ratingArt.js';
 
 const props = defineProps({
     modelValue: { type: Number, default: 0 },
@@ -11,25 +12,17 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const values = computed(() => [1, 2, 3, 4, 5]);
+const shapes = computed(() => ratingShapes(props.kind));
+const activeClass = computed(() => RATING_ACTIVE[props.kind] ?? RATING_ACTIVE.star);
+const inactiveClass = computed(() => RATING_INACTIVE[props.kind] ?? RATING_INACTIVE.star);
 
-const ACTIVE = {
-    star: 'text-accent',
-    chili: 'text-danger',
-    heart: 'text-tertiary',
-    drop: 'text-ink-muted',
-    crystal: 'text-secondary',
-};
+function fill(value) {
+    return ratingFill(props.modelValue, value);
+}
 
-const INACTIVE = {
-    star: 'text-accent/40',
-    chili: 'text-danger/40',
-    heart: 'text-tertiary/40',
-    drop: 'text-ink-muted/40',
-    crystal: 'text-secondary/40',
-};
-
-const activeClass = computed(() => ACTIVE[props.kind] ?? ACTIVE.star);
-const inactiveClass = computed(() => INACTIVE[props.kind] ?? INACTIVE.star);
+function clip(value) {
+    return ratingClip(fill(value));
+}
 
 function select(value) {
     if (props.editable) {
@@ -44,8 +37,7 @@ function select(value) {
             v-for="value in values"
             :key="value"
             type="button"
-            class="leading-none transition-colors disabled:cursor-default"
-            :class="value <= modelValue ? activeClass : inactiveClass"
+            class="relative leading-none transition-colors disabled:cursor-default"
             :disabled="!editable"
             :data-star="kind === 'star' ? '' : undefined"
             :data-rating="kind"
@@ -54,19 +46,26 @@ function select(value) {
             :title="`${label} ${value}`"
             @click="select(value)"
         >
-            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path v-if="kind === 'star'" d="M10 1.8l2.4 5 5.5.8-4 3.9.9 5.5L10 14.4 5.2 17l.9-5.5-4-3.9 5.5-.8z" />
-                <template v-else-if="kind === 'chili'">
-                    <path d="M13.1 3.3c1.5 0 2.6 1.2 2.6 2.8 0 1.3-.7 2.4-1.6 3.6-1.1 1.6-2.2 3.2-2.2 5.2 0 1.6 1 2.8 2.7 3.2-2.3.6-4.5-.9-4.5-3.8 0-2.4 1.4-4.4 2.5-6 .5-.7.8-1.3.8-1.9 0-.6-.4-1-1-1-.7 0-1.2.6-1.6 1.2-.3.4-.8.5-1.1.2-.3-.3-.3-.7-.1-1.1.8-1.4 2-2.4 3.5-2.4z" />
-                    <path d="M13.1 3.3c.2-1 1-1.8 2.1-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
-                </template>
-                <path v-else-if="kind === 'heart'" d="M10 17.5 2.7 10.2a4.6 4.6 0 1 1 6.5-6.5l.8.8.8-.8a4.6 4.6 0 1 1 6.5 6.5z" />
-                <path v-else-if="kind === 'drop'" d="M10 2c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C5 8.5 7 6 10 2z" />
-                <template v-else>
-                    <circle cx="10" cy="8" r="5.5" />
-                    <path d="M5 14h10l-1.5 3h-7z" />
-                </template>
-            </svg>
+            <span class="relative inline-block h-4 w-4">
+                <svg class="absolute inset-0 h-4 w-4" :class="inactiveClass" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <template v-for="(shape, index) in shapes" :key="index">
+                        <circle v-if="shape.circle" v-bind="shape.circle" />
+                        <path v-else :d="shape.d" :fill="shape.stroke ? 'none' : undefined" :stroke="shape.stroke ? 'currentColor' : undefined" :stroke-width="shape.stroke ? 1.3 : undefined" stroke-linecap="round" />
+                    </template>
+                </svg>
+                <svg
+                    v-if="fill(value) > 0"
+                    class="absolute inset-0 h-4 w-4"
+                    :class="activeClass"
+                    :style="clip(value)"
+                    viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"
+                >
+                    <template v-for="(shape, index) in shapes" :key="index">
+                        <circle v-if="shape.circle" v-bind="shape.circle" />
+                        <path v-else :d="shape.d" :fill="shape.stroke ? 'none' : undefined" :stroke="shape.stroke ? 'currentColor' : undefined" :stroke-width="shape.stroke ? 1.3 : undefined" stroke-linecap="round" />
+                    </template>
+                </svg>
+            </span>
         </button>
     </div>
 </template>

@@ -26,6 +26,27 @@ it('crea un libro manual en una estanterÃ­a propia', function () {
     expect($this->user->books()->where('title', 'Cien aÃ±os de soledad')->exists())->toBeTrue();
 });
 
+it('guarda las páginas totales al crear y editar un libro', function () {
+    $shelf = Shelf::factory()->for($this->user)->create();
+
+    $this->post(route('books.store'), [
+        'title' => 'Con páginas',
+        'shelf_id' => $shelf->id,
+        'total_pages' => 320,
+    ])->assertRedirect();
+
+    $book = Book::where('title', 'Con páginas')->firstOrFail();
+
+    expect($book->total_pages)->toBe(320);
+
+    $this->patch(route('books.update', $book), [
+        'title' => 'Con páginas',
+        'total_pages' => 400,
+    ])->assertRedirect();
+
+    expect($book->fresh()->total_pages)->toBe(400);
+});
+
 it('redirige a la pagina de estanterias al crear un libro', function () {
     $shelf = Shelf::factory()->for($this->user)->create();
 
@@ -50,11 +71,11 @@ it('guarda las cinco valoraciones de un libro', function () {
 
     $book = Book::where('title', 'Picante y dulce')->firstOrFail();
 
-    expect($book->rating)->toBe(4)
-        ->and($book->spice_rating)->toBe(5)
-        ->and($book->heart_rating)->toBe(2)
-        ->and($book->drop_rating)->toBe(3)
-        ->and($book->crystal_rating)->toBe(1);
+    expect($book->rating)->toBe(4.0)
+        ->and($book->spice_rating)->toBe(5.0)
+        ->and($book->heart_rating)->toBe(2.0)
+        ->and($book->drop_rating)->toBe(3.0)
+        ->and($book->crystal_rating)->toBe(1.0);
 });
 
 it('rechaza valoraciones fuera de rango', function () {
@@ -89,11 +110,11 @@ it('actualiza las cinco valoraciones', function () {
 
     $book->refresh();
 
-    expect($book->rating)->toBe(1)
-        ->and($book->spice_rating)->toBe(2)
-        ->and($book->heart_rating)->toBe(3)
-        ->and($book->drop_rating)->toBe(4)
-        ->and($book->crystal_rating)->toBe(5);
+    expect($book->rating)->toBe(1.0)
+        ->and($book->spice_rating)->toBe(2.0)
+        ->and($book->heart_rating)->toBe(3.0)
+        ->and($book->drop_rating)->toBe(4.0)
+        ->and($book->crystal_rating)->toBe(5.0);
 });
 
 it('no permite guardar en una estanterÃ­a ajena', function () {
@@ -156,7 +177,7 @@ it('actualiza un libro propio', function () {
     ])->assertRedirect();
 
     expect($book->fresh()->title)->toBe('Nuevo')
-        ->and($book->fresh()->rating)->toBe(4);
+        ->and($book->fresh()->rating)->toBe(4.0);
 });
 
 it('muestra un aviso al actualizar un libro', function () {
@@ -409,4 +430,65 @@ it('no permite cambiar el vínculo al catálogo al editar un libro', function ()
     ])->assertRedirect();
 
     expect($book->fresh()->catalog_book_id)->toBe($catalogBook->id);
+});
+
+it('guarda y valida el género de un libro', function () {
+    $shelf = Shelf::factory()->for($this->user)->create();
+
+    $this->post(route('books.store'), [
+        'title' => 'Con género',
+        'shelf_id' => $shelf->id,
+        'genre' => 'fantasia',
+    ])->assertRedirect();
+
+    expect(Book::where('title', 'Con género')->firstOrFail()->genre)->toBe('fantasia');
+
+    $this->post(route('books.store'), [
+        'title' => 'Género inválido',
+        'shelf_id' => $shelf->id,
+        'genre' => 'inexistente',
+    ])->assertSessionHasErrors('genre');
+});
+
+it('guarda valoraciones decimales al crear y editar un libro', function () {
+    $shelf = Shelf::factory()->for($this->user)->create();
+
+    $this->post(route('books.store'), [
+        'title' => 'Decimales',
+        'shelf_id' => $shelf->id,
+        'rating' => 3.8,
+        'spice_rating' => 2.5,
+        'heart_rating' => 4.1,
+        'drop_rating' => 1.2,
+        'crystal_rating' => 5.0,
+    ])->assertRedirect();
+
+    $book = Book::where('title', 'Decimales')->firstOrFail();
+
+    expect($book->rating)->toBe(3.8)
+        ->and($book->spice_rating)->toBe(2.5)
+        ->and($book->crystal_rating)->toBe(5.0);
+
+    $this->patch(route('books.update', $book), [
+        'title' => 'Decimales',
+        'shelf_id' => $shelf->id,
+        'rating' => 4.2,
+        'spice_rating' => 3.3,
+        'heart_rating' => 4.4,
+        'drop_rating' => 2.2,
+        'crystal_rating' => 1.1,
+    ])->assertRedirect();
+
+    expect($book->fresh()->rating)->toBe(4.2)
+        ->and($book->fresh()->spice_rating)->toBe(3.3);
+});
+
+it('rechaza valoraciones con dos decimales', function () {
+    $shelf = Shelf::factory()->for($this->user)->create();
+
+    $this->post(route('books.store'), [
+        'title' => 'Dos decimales',
+        'shelf_id' => $shelf->id,
+        'rating' => 3.85,
+    ])->assertSessionHasErrors('rating');
 });

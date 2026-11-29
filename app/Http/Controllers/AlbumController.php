@@ -55,6 +55,9 @@ class AlbumController extends Controller
                 'copies' => (int) ($card->copies ?? 0),
                 'acquired_at' => $card?->created_at?->toISOString(),
                 'image' => null,
+                'emblem' => $metadata['emblem'] ?? 'star',
+                'monogram' => $metadata['monogram'] ?? '',
+                'familyLabel' => $metadata['familyLabel'] ?? $metadata['family'] ?? 'Cartas',
             ];
         })->values();
     }

@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
-        <link rel="icon" href="{{ asset('logo.png') }}" type="image/png">
+        <link rel="icon" href="{{ asset('portada.png') }}" type="image/png">
+        <link rel="apple-touch-icon" href="{{ asset('portada.png') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

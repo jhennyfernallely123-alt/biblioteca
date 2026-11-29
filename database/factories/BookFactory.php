@@ -19,6 +19,7 @@ class BookFactory extends Factory
             'shelf_id' => Shelf::factory(),
             'title' => ucfirst(fake()->sentence(3)),
             'author' => fake()->name(),
+            'genre' => fake()->randomElement(array_keys(config('genres'))),
             'isbn' => fake()->isbn13(),
             'publisher' => fake()->company(),
             'published_year' => fake()->numberBetween(1900, 2026),

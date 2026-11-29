@@ -1,18 +1,25 @@
 <script setup>
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import RatingStars from '@/Components/RatingStars.vue';
-import BookImages from '@/Components/BookImages.vue';
+import RatingField from '@/Components/RatingField.vue';
+import FloatingInput from '@/Components/FloatingInput.vue';
 import ReadingLightbox from '@/Components/ReadingLightbox.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useI18n } from '@/i18n';
 
 const props = defineProps({
     book: { type: Object, required: true },
-    images: { type: Array, default: () => [] },
 });
 
 const { t } = useI18n();
+const genres = ['fantasia', 'romance', 'misterio', 'ciencia_ficcion', 'aventura', 'historica', 'terror', 'poesia', 'ensayo', 'autoayuda', 'infantil', 'juvenil', 'clasico', 'otros'];
+const ratingFields = [
+    { key: 'rating', kind: 'star', label: 'ui.rating_stars' },
+    { key: 'spice_rating', kind: 'chili', label: 'ui.rating_spice' },
+    { key: 'heart_rating', kind: 'heart', label: 'ui.rating_hearts' },
+    { key: 'drop_rating', kind: 'drop', label: 'ui.rating_drops' },
+    { key: 'crystal_rating', kind: 'crystal', label: 'ui.rating_crystals' },
+];
 
 const coverUrl = computed(() => (props.book.cover_path ? `/covers/${props.book.id}` : null));
 const coverInput = ref(null);
@@ -29,9 +36,11 @@ function openCoverPicker() {
 const form = useForm({
     title: props.book.title ?? '',
     author: props.book.author ?? '',
+    genre: props.book.genre ?? null,
     isbn: props.book.isbn ?? '',
     publisher: props.book.publisher ?? '',
     published_year: props.book.published_year ?? null,
+    total_pages: props.book.total_pages ?? null,
     shelf_id: props.book.shelf_id,
     rating: props.book.rating ?? 0,
     spice_rating: props.book.spice_rating ?? 0,
@@ -66,8 +75,8 @@ function destroy() {
             </div>
 
             <form class="w-full" @submit.prevent="submit">
-            <div class="flex flex-row items-start gap-3 sm:gap-6">
-                <div class="flex w-24 shrink-0 flex-col items-center sm:w-[180px]">
+            <div class="flex flex-row items-stretch gap-3 sm:gap-6">
+                <div class="flex w-24 shrink-0 flex-col items-center gap-4 sm:w-[180px]">
                     <div class="relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-edge">
                         <img
                             v-if="coverUrl"
@@ -92,67 +101,39 @@ function destroy() {
                             </svg>
                         </button>
                     </div>
+
+                    <div
+                        class="flex w-full flex-1 flex-col justify-between gap-2 py-2 max-sm:[&_[data-rating-field]]:flex-col max-sm:[&_[data-rating-field]]:items-start max-sm:[&_[data-rating-field]]:gap-0.5"
+                        role="group"
+                        :aria-label="t('ui.rating_heading')"
+                    >
+                        <RatingField
+                            v-for="field in ratingFields"
+                            :key="field.key"
+                            v-model="form[field.key]"
+                            :kind="field.kind"
+                            :label="t(field.label)"
+                        />
+                    </div>
                 </div>
 
-                <div class="min-w-0 flex-1 space-y-1">
-                    <input v-model="form.title" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.title_placeholder')">
-                    <p v-if="form.errors.title" class="text-xs text-danger">{{ form.errors.title }}</p>
+                <div class="min-w-0 flex-1 space-y-3">
+                    <FloatingInput v-model="form.title" :label="t('ui.title_placeholder')" :placeholder="t('ui.title_placeholder')" :error="form.errors.title" />
 
-                    <input v-model="form.author" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.author_placeholder')">
-                    <input v-model="form.isbn" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.isbn')">
-                    <input v-model="form.publisher" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.publisher_placeholder')">
-                    <input v-model.number="form.published_year" type="number" class="w-full max-w-full rounded-control border border-edge bg-surface px-2 py-0.5 text-sm text-ink placeholder:text-ink-muted sm:px-3 sm:py-3 sm:text-base" :placeholder="t('ui.year_placeholder')">
+                    <FloatingInput v-model="form.author" :label="t('ui.author_placeholder')" :placeholder="t('ui.author_placeholder')" :error="form.errors.author" />
+                    <FloatingInput v-model="form.isbn" :label="t('ui.isbn')" :placeholder="t('ui.isbn')" :error="form.errors.isbn" />
+                    <FloatingInput v-model="form.publisher" :label="t('ui.publisher_placeholder')" :placeholder="t('ui.publisher_placeholder')" :error="form.errors.publisher" />
+                    <FloatingInput v-model="form.published_year" type="number" number :label="t('ui.year_placeholder')" :placeholder="t('ui.year_placeholder')" :error="form.errors.published_year" />
+                    <FloatingInput v-model="form.total_pages" type="number" number min="1" inputmode="numeric" :label="t('ui.reading_total_pages')" :placeholder="t('ui.reading_total_pages')" :error="form.errors.total_pages" />
+                    <FloatingInput v-model="form.genre" as="select" :label="t('ui.reviews_genre')" :error="form.errors.genre">
+                        <option value="">—</option>
+                        <option v-for="g in genres" :key="g" :value="g">{{ t(`ui.genre_${g}`) }}</option>
+                    </FloatingInput>
                 </div>
-            </div>
-
-            <div class="mt-5 flex items-start gap-3 sm:gap-6">
-                <div
-                    class="space-y-2"
-                    role="group"
-                    :aria-label="t('ui.rating_heading')"
-                >
-                    <RatingStars
-                        v-model="form.rating"
-                        kind="star"
-                        :label="t('ui.rating_stars')"
-                        editable
-                    />
-                    <RatingStars
-                        v-model="form.spice_rating"
-                        kind="chili"
-                        :label="t('ui.rating_spice')"
-                        editable
-                    />
-                    <RatingStars
-                        v-model="form.heart_rating"
-                        kind="heart"
-                        :label="t('ui.rating_hearts')"
-                        editable
-                    />
-                    <RatingStars
-                        v-model="form.drop_rating"
-                        kind="drop"
-                        :label="t('ui.rating_drops')"
-                        editable
-                    />
-                    <RatingStars
-                        v-model="form.crystal_rating"
-                        kind="crystal"
-                        :label="t('ui.rating_crystals')"
-                        editable
-                    />
-                </div>
-
-                <BookImages :book-id="book.id" :images="images" />
             </div>
 
             <div class="mt-4 space-y-3">
-                <textarea
-                    v-model="form.notes"
-                    rows="4"
-                    class="w-full max-w-full rounded-control border border-edge bg-surface px-3 py-2 text-ink placeholder:text-ink-muted"
-                    :placeholder="t('ui.notes_placeholder')"
-                />
+                <FloatingInput v-model="form.notes" as="textarea" :label="t('ui.notes_placeholder')" :placeholder="t('ui.notes_placeholder')" :error="form.errors.notes" />
 
                 <input
                     ref="coverInput"

@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+import { useI18n } from '@/i18n';
 
 const props = defineProps({
     id: {
@@ -18,7 +19,17 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    placeholder: {
+        type: String,
+        default: '',
+    },
+    ariaInvalid: {
+        type: Boolean,
+        default: false,
+    },
 });
+
+const { t } = useI18n();
 
 const model = defineModel({
     type: String,
@@ -45,13 +56,15 @@ onMounted(() => {
             :autocomplete="autocomplete"
             :required="required"
             :autofocus="autofocus"
+            :placeholder="placeholder"
+            :aria-invalid="ariaInvalid"
             class="w-full rounded-control border-edge bg-surface px-3 py-2 pe-12 text-ink shadow-soft placeholder:text-ink-muted focus:border-secondary focus:ring-secondary"
         />
 
         <button
             type="button"
             class="absolute inset-y-0 end-0 flex w-11 items-center justify-center rounded-control text-ink-muted hover:text-ink focus:outline-none focus:ring-2 focus:ring-secondary"
-            :aria-label="visible ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            :aria-label="visible ? t('ui.login_hide_password') : t('ui.login_show_password')"
             @click="visible = !visible"
         >
             <svg v-if="!visible" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">

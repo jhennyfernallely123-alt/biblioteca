@@ -1,4 +1,6 @@
 <script setup>
+import LibrarySticker from './LibrarySticker.vue';
+import CardEmblem from './CardEmblem.vue';
 import { useI18n } from '@/i18n';
 
 defineProps({
@@ -6,7 +8,7 @@ defineProps({
     item: { type: Object, default: null },
 });
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'open-card']);
 
 const { t } = useI18n();
 </script>
@@ -27,14 +29,14 @@ const { t } = useI18n();
             </button>
 
             <div class="text-center pt-2">
-                <div class="w-32 h-32 mx-auto mb-4 flex items-center justify-center rounded-xl border border-edge bg-surface/80 p-2">
+                <div class="w-40 h-40 mx-auto mb-4 flex flex-col items-center justify-center gap-1 rounded-xl border border-edge bg-surface/80 p-2">
                     <component
                         v-if="item"
-                        :is="item.type === 'sticker' ? 'LibrarySticker' : 'CardEmblem'"
+                        :is="item.type === 'sticker' ? LibrarySticker : CardEmblem"
                         :key="item.key"
                         :sticker="item.key"
-                        :name="item.image ?? 'book'"
-                        :size="112"
+                        :name="item.emblem ?? 'star'"
+                        :size="item.type === 'sticker' ? 112 : 88"
                     />
                 </div>
 
@@ -54,19 +56,18 @@ const { t } = useI18n();
                     {{ item.name }}
                 </h3>
                 <p v-if="item" class="text-sm text-ink-muted mb-4 px-2">
-                    {{ t('ui.album_category', { category: item.category }) }}
+                    {{ item.category }}
                 </p>
 
-                <div v-if="item" class="bg-pergamino rounded-card p-3 flex justify-around text-xs font-bold text-tinta mb-4 border border-edge">
-                    <div>
-                        <span class="block text-ink-muted text-[10px] uppercase">{{ t('ui.album_number') }}</span>
-                        <span class="text-tinta">#{{ item.key }}</span>
-                    </div>
-                    <div v-if="item.acquired_at" class="border-l border-edge/40 pl-3">
-                        <span class="block text-ink-muted text-[10px] uppercase">{{ t('ui.album_acquired') }}</span>
-                        <span class="text-tinta">{{ item.acquired_at }}</span>
-                    </div>
-                </div>
+                <button
+                    v-if="item && item.type === 'card'"
+                    type="button"
+                    data-open-card
+                    class="mb-3 w-full min-h-11 rounded-control border border-dorado/50 px-3 py-2 text-sm text-tinta hover:bg-pergamino"
+                    @click="emit('open-card', item.key)"
+                >
+                    {{ t('ui.cards_open_letter') }}
+                </button>
 
                 <button type="button" v-if="item" class="w-full py-3 bg-accent text-white font-bold rounded-control hover:bg-accent/90 transition" @click="emit('close')">
                     {{ t('ui.album_understood') }}

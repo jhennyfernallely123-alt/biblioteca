@@ -40,6 +40,42 @@ it('guarda una sesión de lectura y actualiza la página y el progreso', functio
         ->and($session->read_on->toDateString())->toBe(now()->toDateString());
 });
 
+it('guarda la página inicial y final de una sesión', function () {
+    $book = Book::factory()->for($this->user)->create([
+        'total_pages' => 200,
+        'current_page' => 20,
+    ]);
+
+    $this->postJson(route('reading.sessions.store', $book), [
+        'minutes' => 30,
+        'start_page' => 20,
+        'page' => 45,
+    ])
+        ->assertOk()
+        ->assertJsonPath('book.current_page', 45)
+        ->assertJsonPath('session.start_page', 20)
+        ->assertJsonPath('session.page', 45);
+
+    $session = ReadingSession::firstOrFail();
+
+    expect($session->start_page)->toBe(20)
+        ->and($session->page)->toBe(45);
+});
+
+it('ordena la página inicial y final si vienen invertidas', function () {
+    $book = Book::factory()->for($this->user)->create(['total_pages' => 200]);
+
+    $this->postJson(route('reading.sessions.store', $book), [
+        'minutes' => 15,
+        'start_page' => 60,
+        'page' => 30,
+    ])
+        ->assertOk()
+        ->assertJsonPath('session.start_page', 30)
+        ->assertJsonPath('session.page', 60)
+        ->assertJsonPath('book.current_page', 60);
+});
+
 it('no retrocede la página actual al registrar una página anterior', function () {
     $book = Book::factory()->for($this->user)->create([
         'total_pages' => 200,

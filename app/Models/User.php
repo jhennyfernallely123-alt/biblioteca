@@ -55,6 +55,16 @@ class User extends Authenticatable
         return $this->hasMany(Decoration::class);
     }
 
+    public function cart(): HasOne
+    {
+        return $this->hasOne(ShopCart::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(ShopOrder::class);
+    }
+
     public function readingSessions(): HasMany
     {
         return $this->hasMany(ReadingSession::class);
@@ -83,6 +93,11 @@ class User extends Authenticatable
     public function collectibles(): HasMany
     {
         return $this->hasMany(UserCollectible::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 
     public function isMaster(): bool

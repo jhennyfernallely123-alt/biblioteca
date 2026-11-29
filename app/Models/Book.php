@@ -17,7 +17,7 @@ class Book extends Model
 
     protected $fillable = [
         'shelf_id', 'is_universe_only', 'source_book_id', 'catalog_book_id', 'position', 'band',
-        'band_position', 'view_mode', 'title', 'author', 'isbn', 'publisher', 'published_year',
+        'band_position', 'view_mode', 'title', 'author', 'genre', 'isbn', 'publisher', 'published_year',
         'total_pages', 'current_page', 'cover_path', 'rating', 'spice_rating', 'heart_rating',
         'drop_rating', 'crystal_rating', 'notes',
     ];
@@ -30,11 +30,11 @@ class Book extends Model
             'published_year' => 'integer',
             'total_pages' => 'integer',
             'current_page' => 'integer',
-            'rating' => 'integer',
-            'spice_rating' => 'integer',
-            'heart_rating' => 'integer',
-            'drop_rating' => 'integer',
-            'crystal_rating' => 'integer',
+            'rating' => 'float',
+            'spice_rating' => 'float',
+            'heart_rating' => 'float',
+            'drop_rating' => 'float',
+            'crystal_rating' => 'float',
             'is_universe_only' => 'boolean',
         ];
     }

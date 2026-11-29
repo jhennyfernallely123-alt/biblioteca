@@ -21,8 +21,8 @@ const saving = ref(false);
 const tooShort = ref(false);
 const seconds = ref(0);
 const running = ref(false);
-const totalPages = ref('');
-const currentPage = ref('');
+const startPage = ref('');
+const endPage = ref('');
 
 let ticker = null;
 let startedAt = 0;
@@ -94,8 +94,8 @@ function dateLabel(value) {
 }
 
 function syncInputs(book) {
-    totalPages.value = book.total_pages ?? '';
-    currentPage.value = book.current_page ?? '';
+    startPage.value = book.current_page ?? '';
+    endPage.value = '';
 }
 
 async function load() {
@@ -158,31 +158,12 @@ async function saveSession(minutes) {
     try {
         const { data } = await axios.post(`/books/${props.book.id}/reading-sessions`, {
             minutes,
-            page: currentPage.value === '' ? null : Number(currentPage.value),
+            start_page: startPage.value === '' ? null : Number(startPage.value),
+            page: endPage.value === '' ? null : Number(endPage.value),
         });
 
         state.value.book = data.book;
         state.value.sessions = [data.session, ...state.value.sessions];
-        syncInputs(data.book);
-        emit('updated', data.book);
-    } catch {
-        failed.value = true;
-    } finally {
-        saving.value = false;
-    }
-}
-
-async function saveProgress() {
-    saving.value = true;
-    failed.value = false;
-
-    try {
-        const { data } = await axios.patch(`/books/${props.book.id}/reading`, {
-            total_pages: totalPages.value === '' ? null : Number(totalPages.value),
-            current_page: currentPage.value === '' ? null : Number(currentPage.value),
-        });
-
-        state.value.book = data.book;
         syncInputs(data.book);
         emit('updated', data.book);
     } catch {
@@ -326,9 +307,9 @@ onBeforeUnmount(() => {
 
                         <div class="mt-3 grid grid-cols-2 gap-2">
                             <label class="text-xs text-ink-muted">
-                                {{ t('ui.reading_current_page') }}
+                                {{ t('ui.reading_start_page') }}
                                 <input
-                                    v-model="currentPage"
+                                    v-model="startPage"
                                     type="number"
                                     min="0"
                                     inputmode="numeric"
@@ -336,25 +317,16 @@ onBeforeUnmount(() => {
                                 >
                             </label>
                             <label class="text-xs text-ink-muted">
-                                {{ t('ui.reading_total_pages') }}
+                                {{ t('ui.reading_end_page') }}
                                 <input
-                                    v-model="totalPages"
+                                    v-model="endPage"
                                     type="number"
-                                    min="1"
+                                    min="0"
                                     inputmode="numeric"
                                     class="mt-1 w-full rounded-control border border-edge bg-surface px-2 py-1 text-sm text-ink"
                                 >
                             </label>
                         </div>
-
-                        <button
-                            type="button"
-                            class="mt-2 w-full rounded-control border border-edge px-3 py-2 text-sm text-ink transition-colors hover:border-secondary hover:text-accent disabled:opacity-50"
-                            :disabled="saving"
-                            @click="saveProgress"
-                        >
-                            {{ t('ui.reading_save_progress') }}
-                        </button>
                     </div>
 
                     <p v-if="failed" class="mt-3 text-sm text-danger">{{ t('ui.reading_error') }}</p>
@@ -376,7 +348,13 @@ onBeforeUnmount(() => {
                                     <p class="text-ink">{{ dateLabel(session.read_on) }}</p>
                                     <p class="text-xs text-ink-muted">
                                         {{ durationLabel(session.minutes) }}
-                                        <template v-if="session.page !== null"> · {{ t('ui.reading_page') }} {{ session.page }}</template>
+                                        <template v-if="session.start_page !== null && session.page !== null">
+                                            · {{ t('ui.reading_pages_range', { start: session.start_page, end: session.page }) }}
+                                            <template v-if="session.page > session.start_page">
+                                                ({{ t('ui.reading_pages_read', { pages: session.page - session.start_page }) }})
+                                            </template>
+                                        </template>
+                                        <template v-else-if="session.page !== null"> · {{ t('ui.reading_page') }} {{ session.page }}</template>
                                     </p>
                                 </div>
                                 <button

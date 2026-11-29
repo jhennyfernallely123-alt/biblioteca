@@ -18,7 +18,7 @@ class ReadingController extends Controller
             'sessions' => $book->readingSessions()
                 ->orderByDesc('read_on')
                 ->orderByDesc('id')
-                ->get(['id', 'read_on', 'minutes', 'page']),
+                ->get(['id', 'read_on', 'minutes', 'start_page', 'page']),
         ]);
     }
 
@@ -52,20 +52,28 @@ class ReadingController extends Controller
 
         $data = $request->validate([
             'minutes' => ['required', 'integer', 'min:1', 'max:1440'],
+            'start_page' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'page' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'read_on' => ['nullable', 'date'],
         ]);
 
+        $startPage = $data['start_page'] ?? null;
         $page = $data['page'] ?? null;
 
-        if ($page !== null && $book->total_pages) {
-            $page = min($page, $book->total_pages);
+        if ($startPage !== null && $page !== null && $startPage > $page) {
+            [$startPage, $page] = [$page, $startPage];
+        }
+
+        if ($book->total_pages) {
+            $startPage = $startPage === null ? null : min($startPage, $book->total_pages);
+            $page = $page === null ? null : min($page, $book->total_pages);
         }
 
         $session = $book->readingSessions()->create([
             'user_id' => $request->user()->id,
             'read_on' => $data['read_on'] ?? now()->toDateString(),
             'minutes' => $data['minutes'],
+            'start_page' => $startPage,
             'page' => $page,
         ]);
 

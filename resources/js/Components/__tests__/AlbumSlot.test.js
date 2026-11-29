@@ -14,7 +14,7 @@ describe('AlbumSlot', () => {
         mocks.page = { props: { locale: 'es', translations: {} } };
     });
 
-    it('renderiza una carta desbloqueada como sobre cerrado con nombre', () => {
+    it('muestra una carta desbloqueada como sobre-sello con su identidad', () => {
         const wrapper = mount(AlbumSlot, {
             props: {
                 item: {
@@ -22,17 +22,26 @@ describe('AlbumSlot', () => {
                     key: 'violet',
                     name: 'Violet Sorrengail',
                     category: 'Empíreo',
+                    familyLabel: 'Empíreo',
+                    emblem: 'mask',
+                    monogram: 'VS',
                     rarity: 'comun',
+                    copies: 1,
                     unlocked: true,
                 },
             },
         });
 
-        expect(wrapper.find('svg').exists()).toBe(true);
+        expect(wrapper.find('.card-envelope').exists()).toBe(true);
+        expect(wrapper.find('.card-envelope__seal svg').exists()).toBe(true);
+        expect(wrapper.text()).toContain('Violet Sorrengail');
+        expect(wrapper.text()).toContain('Empíreo');
+        expect(wrapper.find('.library-sticker').exists()).toBe(false);
         expect(wrapper.attributes('aria-label')).toBe('Violet Sorrengail');
+        expect(wrapper.find('.card-monogram').exists()).toBe(false);
     });
 
-    it('renderiza un sticker desbloqueado como sobre cerrado con nombre', () => {
+    it('muestra un sticker desbloqueado solo con su pegatina', () => {
         const wrapper = mount(AlbumSlot, {
             props: {
                 item: {
@@ -46,11 +55,13 @@ describe('AlbumSlot', () => {
             },
         });
 
-        expect(wrapper.find('svg').exists()).toBe(true);
+        expect(wrapper.find('.library-sticker__image').exists()).toBe(true);
+        expect(wrapper.find('.card-envelope').exists()).toBe(false);
+        expect(wrapper.text()).toContain('Libro');
         expect(wrapper.attributes('aria-label')).toBe('Libro');
     });
 
-    it('muestra estado bloqueado como sobre cerrado con ???', () => {
+    it('muestra una carta bloqueada como reverso misterioso', () => {
         const wrapper = mount(AlbumSlot, {
             props: {
                 item: {
@@ -64,7 +75,29 @@ describe('AlbumSlot', () => {
             },
         });
 
-        expect(wrapper.find('svg').exists()).toBe(true);
-        expect(wrapper.attributes('aria-label')).toContain('Bloqueado');
+        expect(wrapper.find('.card-back').exists()).toBe(true);
+        expect(wrapper.find('.card-envelope').exists()).toBe(false);
+        expect(wrapper.text()).toContain('?');
+        expect(wrapper.attributes('aria-disabled')).toBe('true');
+        expect(wrapper.attributes('title')).toContain('Bloqueado');
+    });
+
+    it('muestra un sticker bloqueado con silueta', () => {
+        const wrapper = mount(AlbumSlot, {
+            props: {
+                item: {
+                    type: 'sticker',
+                    key: 'maquina_pluma',
+                    name: 'Pluma',
+                    category: 'Stickers de la máquina',
+                    rarity: 'comun',
+                    unlocked: false,
+                },
+            },
+        });
+
+        expect(wrapper.find('.library-sticker--locked').exists()).toBe(true);
+        expect(wrapper.find('.card-envelope').exists()).toBe(false);
+        expect(wrapper.text()).toContain('Bloqueado');
     });
 });

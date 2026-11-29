@@ -1,11 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { h } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     post: vi.fn(),
     reset: vi.fn(),
     page: { props: { socialProviders: { google: false, facebook: false }, flash: {} } },
+    form: { email: '', password: '', remember: false, processing: false, errors: {} },
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
@@ -18,28 +19,27 @@ vi.mock('@inertiajs/vue3', () => ({
         },
     },
     usePage: () => mocks.page,
-    useForm: () => ({
-        email: '',
-        password: '',
-        remember: false,
-        processing: false,
-        errors: {},
-        post: mocks.post,
-        reset: mocks.reset,
-    }),
+    useForm: () => ({ ...mocks.form, post: mocks.post, reset: mocks.reset }),
 }));
 
 import Login from '../Login.vue';
 
 describe('Login', () => {
+    beforeEach(() => {
+        mocks.page.props.socialProviders = { google: false, facebook: false };
+        mocks.page.props.flash = {};
+        mocks.form.processing = false;
+        mocks.form.errors = {};
+    });
+
     it('muestra el formulario, el ojo de contraseña y los proveedores deshabilitados', () => {
         const wrapper = mount(Login, { props: { canResetPassword: true } });
 
         expect(wrapper.text()).toContain('Iniciar sesión');
         expect(wrapper.find('#email').exists()).toBe(true);
         expect(wrapper.get('#password').attributes('type')).toBe('password');
-        expect(wrapper.text()).toContain('o continúa con');
-        expect(wrapper.text()).toContain('Próximamente');
+        expect(wrapper.text()).toContain('O CONTINÚA CON');
+        expect(wrapper.text()).toContain('PRÓXIMAMENTE');
     });
 
     it('envía el formulario a /login', async () => {
@@ -48,5 +48,49 @@ describe('Login', () => {
         await wrapper.get('form').trigger('submit');
 
         expect(mocks.post).toHaveBeenCalledWith('/login', expect.any(Object));
+    });
+
+    it('presenta la marca oficial con el logo original y el formulario oscuro', () => {
+        const wrapper = mount(Login, { props: { canResetPassword: true } });
+
+        expect(wrapper.find('.bookjhestic-login').exists()).toBe(true);
+        expect(wrapper.get('img[src="/logo.png"]').attributes('alt')).toContain('BOOKJHESTIC');
+        expect(wrapper.get('img[src="/logo.png"]').attributes('alt')).toContain('Tu refugio entre historias.');
+        expect(wrapper.get('.bookjhestic-login__brand-side').text()).toBe('');
+        expect(wrapper.get('#email').attributes('placeholder')).toBe('Ingresa tu correo electrónico');
+        expect(wrapper.get('#password').attributes('placeholder')).toBe('Ingresa tu contraseña');
+    });
+
+    it('usa Google real si está configurado pero mantiene Facebook próximamente', () => {
+        mocks.page.props.socialProviders = { google: true, facebook: true };
+        const wrapper = mount(Login, { props: { canResetPassword: true } });
+
+        expect(wrapper.find('a[href="/auth/google/redirect"]').exists()).toBe(true);
+        expect(wrapper.find('a[href="/auth/facebook/redirect"]').exists()).toBe(false);
+        expect(wrapper.findAll('button[disabled]').some((button) => button.text().includes('Facebook'))).toBe(true);
+    });
+
+    it('mantiene errores reales, recuperación y deshabilita el envío mientras procesa', () => {
+        mocks.form.errors = { email: 'Estas credenciales no coinciden.', password: 'Contraseña obligatoria.' };
+        mocks.form.processing = true;
+        const wrapper = mount(Login, { props: { canResetPassword: true } });
+
+        expect(wrapper.text()).toContain('Estas credenciales no coinciden.');
+        expect(wrapper.text()).toContain('Contraseña obligatoria.');
+        expect(wrapper.get('#password').attributes('aria-invalid')).toBe('true');
+        expect(wrapper.find('a[href="/forgot-password"]').exists()).toBe(true);
+        expect(wrapper.find('a[href="/register"]').exists()).toBe(true);
+        expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined();
+    });
+
+    it('conserva recordarme, el ojo de contraseña y los errores compartidos', async () => {
+        mocks.page.props.flash = { error: 'No se pudo continuar.' };
+        const wrapper = mount(Login, { props: { canResetPassword: true } });
+
+        expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo continuar.');
+        await wrapper.get('input[name="remember"]').setValue(true);
+        expect(wrapper.get('input[name="remember"]').element.checked).toBe(true);
+        await wrapper.get('button[aria-label="Mostrar contraseña"]').trigger('click');
+        expect(wrapper.get('#password').attributes('type')).toBe('text');
     });
 });
