@@ -32,6 +32,11 @@ let searchTimer = null;
 let searchController = null;
 let searchRequest = 0;
 
+const requestedShelfId = Number(new URLSearchParams(window.location.search).get('shelf_id'));
+const defaultShelfId = props.shelves.some((shelf) => shelf.id === requestedShelfId)
+    ? requestedShelfId
+    : (props.shelves[0]?.id ?? null);
+
 const form = useForm({
     title: '',
     author: '',
@@ -41,7 +46,7 @@ const form = useForm({
     published_year: null,
     total_pages: null,
     catalog_book_id: null,
-    shelf_id: props.shelves[0]?.id ?? null,
+    shelf_id: defaultShelfId,
     rating: null,
     spice_rating: null,
     heart_rating: null,

@@ -62,7 +62,7 @@ function dropPositionForBook(book) {
             'shelf-drop-target': isDropTarget,
         }"
     >
-        <div class="shelf-case">
+        <div class="shelf-case shelf-case--module">
             <SeasonalGarland
                 :season="season"
                 compact
@@ -74,7 +74,7 @@ function dropPositionForBook(book) {
 
                 <div
                     v-else
-                    class="scrollbar-hidden flex flex-row items-end justify-start gap-3 overflow-x-auto pb-1 sm:justify-center sm:overflow-visible sm:pb-0"
+                    class="scrollbar-hidden flex flex-row items-end justify-start gap-3 overflow-x-auto pb-1 sm:gap-4 sm:overflow-visible sm:pb-0"
                 >
                     <template v-for="item in items" :key="item.key">
                         <div

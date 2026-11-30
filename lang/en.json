@@ -656,5 +656,22 @@
     "ui.library_decorations_title": "Bring your library to life",
     "ui.library_decorations_desc": "Discover new decorations.",
     "ui.library_personalize": "Customize",
-    "ui.library_manage": "Manage"
+    "ui.library_manage": "Manage",
+    "ui.shelves_kicker": "BOOKJHESTIC · MY LITERARY WORLD",
+    "ui.shelves_heading": "My shelves",
+    "ui.shelves_subtitle": "A home for each of your stories",
+    "ui.shelves_in_library": "In library",
+    "ui.shelves_pending": "Pending",
+    "ui.shelves_reading": "Reading",
+    "ui.shelves_read": "Read",
+    "ui.shelves_search": "Search your shelves...",
+    "ui.shelves_new": "New shelf",
+    "ui.shelves_create_cta": "Create a new shelf",
+    "ui.shelves_create_hint": "Grow your literary universe.",
+    "ui.shelf_add": "Add",
+    "ui.shelf_collapse": "Collapse shelf",
+    "ui.shelf_expand": "Expand shelf",
+    "ui.shelf_menu": "Shelf options",
+    "ui.shelf_delete_confirm": "Delete this shelf? Its books will be moved to another one.",
+    "ui.shelf_empty_message": "Your next adventure is about to begin."
 }

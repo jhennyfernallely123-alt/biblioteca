@@ -6,11 +6,9 @@ import FlashToast from './FlashToast.vue';
 import LocaleSync from './LocaleSync.vue';
 import MagicWelcome from './MagicWelcome.vue';
 import NavIcon from './NavIcon.vue';
-import SeasonalDecor from './SeasonalDecor.vue';
 import SeasonalGarland from './SeasonalGarland.vue';
 import SeasonalParticles from './SeasonalParticles.vue';
 import BottomNav from './BottomNav.vue';
-import ThemeIconButton from './ThemeIconButton.vue';
 import ThemeSwitch from './ThemeSwitch.vue';
 import ThemeSync from './ThemeSync.vue';
 import { resetWelcome, shouldShowWelcome } from './welcomeIntro';
@@ -160,7 +158,6 @@ function logout() {
         <ThemeSync />
         <ArcaneStars />
         <SeasonalParticles :season="season" />
-        <SeasonalDecor :season="season" />
         <LocaleSync />
         <FlashToast v-if="notice" :key="notice.id" :text="notice.text" />
         <MagicWelcome v-if="showWelcome" :nickname="user?.nickname || user?.name || ''" @close="showWelcome = false" />
@@ -181,15 +178,14 @@ function logout() {
                 <NavIcon :name="sidebarCollapsed ? 'expand' : 'collapse'" :size="14" />
             </button>
 
-            <div class="flex items-start justify-between gap-2 px-4 pt-4 md:px-3">
-                <Link href="/" class="flex min-w-0 items-center gap-3" :class="sidebarCollapsed ? 'md:w-full md:justify-center' : ''">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent-soft to-surface text-accent shadow-soft ring-1 ring-dorado/30">
-                        <NavIcon name="library" :size="22" />
-                    </span>
-                    <span v-if="!sidebarCollapsed" class="min-w-0">
-                        <span class="block font-serif text-xl leading-tight text-heading">{{ t('ui.login_brand') }}</span>
-                        <span class="block truncate text-[10px] uppercase tracking-[0.2em] text-ink-soft">{{ t('ui.sidebar_tagline') }}</span>
-                    </span>
+            <div class="flex items-start justify-between gap-2 px-4 pb-4 pt-5 md:px-3">
+                <Link href="/" class="flex min-w-0 flex-1 flex-col items-center text-center">
+                    <span class="font-serif text-xl leading-tight text-heading"
+                        :class="sidebarCollapsed ? 'md:hidden' : ''">{{ t('ui.login_brand') }}</span>
+                    <span class="mt-1 text-[10px] uppercase tracking-[0.2em] text-ink-soft"
+                        :class="sidebarCollapsed ? 'md:hidden' : ''">{{ t('ui.sidebar_tagline') }}</span>
+                    <span v-if="sidebarCollapsed" class="hidden font-serif text-lg text-accent md:block"
+                        aria-hidden="true">B</span>
                 </Link>
 
                 <button type="button"
@@ -199,10 +195,12 @@ function logout() {
                 </button>
             </div>
 
+            <div class="mx-3 border-t border-edge/60"></div>
+
             <nav class="mt-4 flex-1 space-y-4 overflow-y-auto px-3 pb-4">
                 <div v-for="group in navGroups" :key="group.key" class="space-y-1">
-                    <p v-if="!sidebarCollapsed"
-                        class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
+                    <p class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft"
+                        :class="sidebarCollapsed ? 'md:hidden' : ''">
                         {{ group.title }}
                     </p>
                     <Link v-for="link in group.links" :key="link.href" :href="link.href"
@@ -216,17 +214,14 @@ function logout() {
                         :title="sidebarCollapsed ? link.label : undefined"
                         :aria-current="isActive(link.href) ? 'page' : undefined">
                         <NavIcon :name="link.icon" :size="18" class="shrink-0" />
-                        <span v-if="!sidebarCollapsed" class="truncate">{{ link.label }}</span>
+                        <span class="truncate" :class="sidebarCollapsed ? 'md:hidden' : ''">{{ link.label }}</span>
                     </Link>
                 </div>
             </nav>
 
             <div class="mt-auto space-y-2 border-t border-edge px-3 py-3">
-                <div v-if="!sidebarCollapsed" class="flex justify-center">
-                    <ThemeSwitch class="theme-switch--mobile" />
-                </div>
-                <div v-else class="flex justify-center">
-                    <ThemeIconButton />
+                <div class="flex justify-center">
+                    <ThemeSwitch :compact="sidebarCollapsed" />
                 </div>
 
                 <button type="button"

@@ -601,5 +601,22 @@
     "ui.library_decorations_title": "Dale vida a tu biblioteca",
     "ui.library_decorations_desc": "Descubre nuevas decoraciones.",
     "ui.library_personalize": "Personalizar",
-    "ui.library_manage": "Administrar"
+    "ui.library_manage": "Administrar",
+    "ui.shelves_kicker": "BOOKJHESTIC · MI MUNDO LITERARIO",
+    "ui.shelves_heading": "Mis estanterías",
+    "ui.shelves_subtitle": "Un hogar para cada una de tus historias",
+    "ui.shelves_in_library": "En biblioteca",
+    "ui.shelves_pending": "Pendientes",
+    "ui.shelves_reading": "Leyendo",
+    "ui.shelves_read": "Leídos",
+    "ui.shelves_search": "Buscar en tus estanterías...",
+    "ui.shelves_new": "Nueva estantería",
+    "ui.shelves_create_cta": "Crear una nueva estantería",
+    "ui.shelves_create_hint": "Haz crecer tu universo literario.",
+    "ui.shelf_add": "Añadir",
+    "ui.shelf_collapse": "Contraer estantería",
+    "ui.shelf_expand": "Expandir estantería",
+    "ui.shelf_menu": "Opciones de la estantería",
+    "ui.shelf_delete_confirm": "¿Eliminar esta estantería? Sus libros se moverán a otra.",
+    "ui.shelf_empty_message": "Tu próxima aventura está por comenzar."
 }

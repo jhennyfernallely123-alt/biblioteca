@@ -2042,7 +2042,7 @@ body.book-dragging .decoration-drag-source {
     transform: translateY(-50%);
 }
 
-/* Variante reducida para el header móvil */
+/* Variante reducida para el header mÃ³vil */
 .theme-switch--mobile {
     --toggle-size: 18px;
     --container-width: 4.375em;
@@ -2052,7 +2052,7 @@ body.book-dragging .decoration-drag-source {
     --sun-moon-diameter: 1.625em;
 }
 
-/* Navegación inferior con pestañas (tabs) e iconos */
+/* NavegaciÃ³n inferior con pestaÃ±as (tabs) e iconos */
 .bottom-nav {
     position: fixed;
     left: 0;
@@ -2127,7 +2127,7 @@ body.book-dragging .decoration-drag-source {
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
-/* Menú lateral tipo álbum (se abre con las rayitas) */
+/* MenÃº lateral tipo Ã¡lbum (se abre con las rayitas) */
 .album-menu {
     position: fixed;
     inset: 0 auto 0 0;
@@ -2246,7 +2246,7 @@ body.book-dragging .decoration-drag-source {
     color: var(--color-danger);
 }
 
-/* Ajuste móvil para el tabs */
+/* Ajuste mÃ³vil para el tabs */
 @media (max-width: 700px) {
     .tabs {
         padding: 0.5rem;
@@ -2280,4 +2280,156 @@ body.book-dragging .decoration-drag-source {
 
 :root[data-theme='dark'] .library-banner-image--dark {
   display: block;
+}
+
+.library-banner-media {
+  background-color: var(--color-crema);
+}
+
+:root[data-theme='dark'] .library-banner-media {
+  background-color: var(--color-surface);
+}
+
+.shelf-case--module {
+    --shelf-grain: url('/wood-grain.png');
+    border-radius: 12px 12px 3px 3px;
+    background-image:
+        var(--shelf-grain),
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--color-madera-clara) 62%, var(--color-madera)) 0 10px,
+            transparent 10px calc(100% - 10px),
+            color-mix(in srgb, var(--color-madera-clara) 62%, var(--color-madera)) calc(100% - 10px) 100%
+        ),
+        radial-gradient(120% 90% at 20% 0%, color-mix(in srgb, var(--color-dorado) 22%, transparent), transparent 62%),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-madera-clara) 80%, var(--color-madera)) 0%,
+            color-mix(in srgb, var(--color-madera) 86%, var(--color-tinta)) 100%
+        );
+    background-size: 100% 100%, 100% 100%, auto, auto;
+    box-shadow:
+        inset 0 2px 0 rgba(250, 244, 230, 0.22),
+        inset 0 26px 34px -24px rgba(43, 38, 32, 0.75),
+        inset 20px 0 28px -20px rgba(43, 38, 32, 0.65),
+        inset -20px 0 28px -20px rgba(43, 38, 32, 0.65),
+        0 14px 28px -20px rgba(43, 38, 32, 0.55);
+}
+
+:root[data-theme='dark'] .shelf-case--module {
+    background-image:
+        var(--shelf-grain),
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--color-madera) 62%, var(--color-tinta)) 0 10px,
+            transparent 10px calc(100% - 10px),
+            color-mix(in srgb, var(--color-madera) 62%, var(--color-tinta)) calc(100% - 10px) 100%
+        ),
+        radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--color-dorado) 30%, transparent), transparent 65%),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-madera) 52%, var(--color-tinta)) 0%,
+            color-mix(in srgb, var(--color-madera) 30%, var(--color-tinta)) 100%
+        );
+    box-shadow:
+        inset 0 2px 0 color-mix(in srgb, var(--color-dorado) 30%, transparent),
+        inset 0 28px 36px -24px rgba(0, 0, 0, 0.9),
+        inset 22px 0 30px -20px rgba(0, 0, 0, 0.8),
+        inset -22px 0 30px -20px rgba(0, 0, 0, 0.8),
+        0 16px 32px -20px rgba(0, 0, 0, 0.7);
+}
+
+.shelf-case--module::before {
+    height: 10px;
+    background-image: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-laton) 55%, var(--color-madera)) 0%,
+        transparent 100%
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(250, 244, 230, 0.3),
+        0 3px 6px rgba(43, 38, 32, 0.22);
+}
+
+.shelf-case--module .shelf-case__books {
+    position: relative;
+    margin: 6px 12px 0;
+    padding: 18px 12px 0;
+    border-radius: 6px 6px 0 0;
+    background-image:
+        var(--shelf-grain),
+        linear-gradient(180deg, rgba(20, 14, 10, 0.28), rgba(20, 14, 10, 0.08)),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-madera) 62%, var(--color-tinta)) 0%,
+            color-mix(in srgb, var(--color-madera) 74%, var(--color-tinta)) 100%
+        );
+    background-size: 100% 100%, auto, auto;
+    box-shadow:
+        inset 0 16px 22px -16px rgba(0, 0, 0, 0.6),
+        inset 10px 0 14px -12px rgba(0, 0, 0, 0.5),
+        inset -10px 0 14px -12px rgba(0, 0, 0, 0.5);
+}
+
+.shelf-case--module .shelf-board {
+    height: 34px;
+    margin-top: 0;
+    filter: drop-shadow(0 12px 10px rgba(43, 38, 32, 0.32));
+}
+
+.shelf-case--module .shelf-board__top {
+    height: 16px;
+    background-image:
+        repeating-linear-gradient(180deg, rgba(43, 38, 32, 0.06) 0 1px, transparent 1px 5px),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-madera-clara) 82%, var(--color-crema)) 0%,
+            var(--color-madera) 100%
+        );
+}
+
+.shelf-case--module .shelf-board__front {
+    inset: 14px 0 0 0;
+    background-image:
+        repeating-linear-gradient(180deg, rgba(43, 38, 32, 0.08) 0 1px, transparent 1px 6px),
+        linear-gradient(
+            180deg,
+            var(--color-madera) 0%,
+            color-mix(in srgb, var(--color-madera) 70%, var(--color-tinta)) 100%
+        );
+    box-shadow:
+        inset 0 1px 0 rgba(250, 244, 230, 0.25),
+        inset 0 -4px 6px rgba(43, 38, 32, 0.4),
+        0 10px 12px -6px rgba(43, 38, 32, 0.4);
+}
+
+.shelf-case--module .book-glow {
+    box-shadow:
+        0 8px 12px -8px rgba(43, 38, 32, 0.55),
+        inset -2px 0 0 rgba(250, 244, 230, 0.35);
+}
+
+.shelf-case--module .book-glow::after {
+    content: "";
+    position: absolute;
+    inset-block: 2px;
+    right: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-crema) 65%, transparent));
+}
+
+.shelf-case--module .book-glow:hover,
+.shelf-case--module .group:hover .book-glow {
+    box-shadow:
+        0 14px 20px -12px rgba(43, 38, 32, 0.6),
+        0 0 0 2px color-mix(in srgb, var(--color-dorado) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shelf-case--module .book-glow:hover,
+    .shelf-case--module .group:hover .book-glow {
+        transform: translateY(-5px);
+    }
 }

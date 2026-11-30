@@ -125,7 +125,7 @@ describe('AppShell', () => {
             'autumn',
             'christmas',
         ]).toContain(season);
-        expect(wrapper.find(`[data-season-decor="${season}"]`).exists()).toBe(true);
+        expect(wrapper.find('[data-season-decor]').exists()).toBe(false);
         expect(wrapper.find('[data-season-particles]').exists()).toBe(true);
     });
 
@@ -140,7 +140,7 @@ describe('AppShell', () => {
             await nextTick();
 
             expect(wrapper.attributes('data-season')).toBe('christmas');
-            expect(wrapper.find('[data-season-decor="christmas"]').exists()).toBe(true);
+            expect(wrapper.find('[data-season-particles]').exists()).toBe(true);
         } finally {
             vi.useRealTimers();
         }

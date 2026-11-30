@@ -112,6 +112,19 @@ describe('Shelf', () => {
         );
     });
 
+    it('muestra las estanterías vacías compactas y permite expandirlas', async () => {
+        const wrapper = mount(Shelf, {
+            props: { shelf: makeShelf({ books: [] }) },
+        });
+
+        expect(wrapper.text()).toContain('Tu próxima aventura está por comenzar.');
+        expect(wrapper.find('.shelf-case').exists()).toBe(false);
+
+        await wrapper.get('button[aria-label="Expandir estantería"]').trigger('click');
+
+        expect(wrapper.find('.shelf-case').exists()).toBe(true);
+    });
+
     it('no dibuja decoraciones aunque los datos las traigan', () => {
         const wrapper = mount(Shelf, {
             props: {

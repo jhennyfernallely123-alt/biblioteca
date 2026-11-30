@@ -279,17 +279,10 @@ onBeforeUnmount(() => {
         <p id="bookcase-drag-hint" class="sr-only">{{ t('ui.drag_hint') }}</p>
 
         <div class="space-y-5">
-            <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.library_kicker') }}</p>
-                    <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.library_title') }}</h1>
-                    <p class="mt-1 text-sm text-ink-muted">{{ t('ui.library_subtitle') }}</p>
-                </div>
-                <Link href="/books/create"
-                    class="inline-flex items-center gap-2 self-start rounded-pill bg-accent px-4 py-2.5 text-sm font-medium text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong motion-reduce:transition-none sm:self-auto">
-                    <NavIcon name="plus" :size="16" />
-                    {{ t('ui.add_book') }}
-                </Link>
+            <header>
+                <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.library_kicker') }}</p>
+                <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.library_title') }}</h1>
+                <p class="mt-1 text-sm text-ink-muted">{{ t('ui.library_subtitle') }}</p>
             </header>
 
             <section
@@ -299,10 +292,10 @@ onBeforeUnmount(() => {
                     <h2 class="font-serif text-2xl leading-tight text-heading sm:text-3xl">{{ t('ui.library_banner_title') }}</h2>
                     <p class="max-w-md text-sm text-ink-muted">{{ t('ui.library_banner_description') }}</p>
                 </div>
-                <div class="relative h-36 bg-crema sm:h-auto sm:min-h-[178px]">
+                <div class="library-banner-media relative h-36 sm:h-auto sm:min-h-[178px]">
                     <img src="/biblioteca1.png" alt="" aria-hidden="true"
                         class="library-banner-image library-banner-image--light absolute inset-0 h-full w-full object-cover">
-                    <img src="/bibllioteca2.png" alt="" aria-hidden="true"
+                    <img src="/biblioteca2.png" alt="" aria-hidden="true"
                         class="library-banner-image library-banner-image--dark absolute inset-0 h-full w-full object-cover">
                 </div>
             </section>
@@ -334,7 +327,7 @@ onBeforeUnmount(() => {
                         <span class="text-xs text-ink-muted">{{ collectionLabel }}</span>
                     </div>
 
-                    <div v-if="localBooks.length === 0" class="shelf-case">
+                    <div v-if="localBooks.length === 0" class="shelf-case shelf-case--module">
                         <div class="shelf-case__books">
                             <EmptyShelf :message="t('ui.empty_library')" />
                         </div>
@@ -344,33 +337,26 @@ onBeforeUnmount(() => {
                     <div
                         v-else
                         ref="bookcaseRef"
-                        class="bookcase"
-            aria-describedby="bookcase-drag-hint"
-            @pointerdown="onPointerDown"
-            @touchstart="onTouchStart"
-            @contextmenu="onContextMenu"
-            @click.capture="onClickCapture"
-            @dragstart.prevent
-        >
-            <div class="bookcase__frame">
-                <BookcaseBand
-                    v-for="band in visibleBands"
-                    :key="band.id"
-                    :band="band"
-                    :season="season"
-                    :drag-active="isDragging"
-                    :drop-target-id="dropTargetId"
-                    :dragging-book-id="draggedItem?.type === 'book' ? draggedItem.item.id : null"
-                    :dragging-decoration-id="draggedItem?.type === 'decoration' ? draggedItem.item.id : null"
-                    :insertion="insertion"
-                />
-            </div>
-
-            <div class="bookcase__plinth" aria-hidden="true">
-                <span class="bookcase__door" />
-                <span class="bookcase__door" />
-            </div>
-        </div>
+                        class="space-y-4 sm:space-y-5"
+                        aria-describedby="bookcase-drag-hint"
+                        @pointerdown="onPointerDown"
+                        @touchstart="onTouchStart"
+                        @contextmenu="onContextMenu"
+                        @click.capture="onClickCapture"
+                        @dragstart.prevent
+                    >
+                        <BookcaseBand
+                            v-for="band in visibleBands"
+                            :key="band.id"
+                            :band="band"
+                            :season="season"
+                            :drag-active="isDragging"
+                            :drop-target-id="dropTargetId"
+                            :dragging-book-id="draggedItem?.type === 'book' ? draggedItem.item.id : null"
+                            :dragging-decoration-id="draggedItem?.type === 'decoration' ? draggedItem.item.id : null"
+                            :insertion="insertion"
+                        />
+                    </div>
                 </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">
