@@ -12,12 +12,15 @@ describe('BookCard', () => {
         expect(wrapper.text()).toContain('Julio Cortázar');
     });
 
-    it('no muestra texto debajo de la portada y deja título y autor en el tooltip', () => {
+    it('no muestra texto dentro de la portada y deja título y autor en el tooltip', () => {
         const wrapper = mount(BookCard, {
             props: { book: { id: 1, title: 'Rayuela', author: 'Julio Cortázar', cover_path: 'covers/1.jpg' } },
         });
 
-        expect(wrapper.text()).toBe('');
+        const cover = wrapper.get('img').element.parentElement;
+        expect(cover.textContent.trim()).toBe('');
+        expect(wrapper.text()).toContain('Rayuela');
+        expect(wrapper.text()).toContain('Julio Cortázar');
         expect(wrapper.find('a').attributes('title')).toBe('Rayuela — Julio Cortázar');
     });
 

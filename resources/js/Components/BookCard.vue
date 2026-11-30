@@ -72,5 +72,12 @@ function onClick(event) {
                 <div class="h-full bg-accent" :style="{ width: `${book.progress ?? 0}%` }" />
             </div>
         </div>
+
+        <span
+            class="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-max max-w-[180px] -translate-x-1/2 rounded-control border border-dorado/30 bg-surface-raised/95 px-2 py-1 text-[11px] leading-tight text-ink opacity-0 shadow-card backdrop-blur transition duration-200 group-hover:opacity-100 motion-reduce:transition-none"
+            aria-hidden="true">
+            <span class="block max-w-[170px] truncate font-medium">{{ book.title }}</span>
+            <span v-if="book.author" class="block max-w-[170px] truncate text-[10px] text-ink-muted">{{ book.author }}</span>
+        </span>
     </a>
 </template>

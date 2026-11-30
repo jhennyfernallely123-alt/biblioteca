@@ -26,6 +26,22 @@ it('reúne todos los libros en la biblioteca ordenados por estantería', functio
             ->where('books.0.shelf_id', $first->id));
 });
 
+it('calcula las estadísticas de lectura reales', function () {
+    $shelf = Shelf::factory()->for($this->user)->create();
+    Book::factory()->for($this->user)->for($shelf)->create(['total_pages' => null, 'current_page' => null]);
+    Book::factory()->for($this->user)->for($shelf)->create(['total_pages' => null, 'current_page' => null]);
+    Book::factory()->for($this->user)->for($shelf)->create(['total_pages' => 100, 'current_page' => 20]);
+    Book::factory()->for($this->user)->for($shelf)->create(['total_pages' => 100, 'current_page' => 100]);
+
+    $this->get(route('library.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('stats.total', 4)
+            ->where('stats.pending', 2)
+            ->where('stats.reading', 1)
+            ->where('stats.finished', 1));
+});
+
 it('no mezcla libros de otra cuenta en la biblioteca', function () {
     $shelf = Shelf::factory()->for($this->user)->create();
     Book::factory()->for($this->user)->for($shelf)->create();

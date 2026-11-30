@@ -14,14 +14,22 @@ class LibraryController extends Controller
             ->shelves()
             ->orderBy('position')
             ->orderBy('id')
-            ->with('books')
+            ->with(['books' => fn ($query) => $query->withCount('readingSessions')])
             ->get()
             ->flatMap->books
             ->values();
 
+        $stats = [
+            'total' => $books->count(),
+            'pending' => $books->filter(fn ($book) => $book->readingStatus() === 'none')->count(),
+            'reading' => $books->filter(fn ($book) => $book->readingStatus() === 'reading')->count(),
+            'finished' => $books->filter(fn ($book) => $book->readingStatus() === 'finished')->count(),
+        ];
+
         return Inertia::render('Library/Index', [
             'books' => $books,
             'decorations' => $request->user()->decorations()->get(),
+            'stats' => $stats,
         ]);
     }
 }

@@ -192,7 +192,7 @@ describe('AppShell', () => {
 
         const aside = wrapper.get('aside');
         expect(aside.text()).not.toContain(fullName);
-        expect(aside.element.firstElementChild.textContent).toContain('Cerrar sesión');
+        expect(aside.element.lastElementChild.textContent).toContain('Cerrar sesión');
     });
 
     it('no repite la intro al navegar dentro de la aplicación', async () => {

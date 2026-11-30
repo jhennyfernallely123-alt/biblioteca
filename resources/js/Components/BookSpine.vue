@@ -45,7 +45,7 @@ function onClick(event) {
 <template>
     <a
         :href="`/books/${book.id}/edit`"
-        class="book-drag-source book-glow relative flex h-40 cursor-grab items-center justify-center rounded-sm text-crema shadow-sm ring-1 ring-tinta/10"
+        class="book-drag-source book-glow group relative flex h-40 cursor-grab items-center justify-center rounded-sm text-crema shadow-sm ring-1 ring-tinta/10"
         draggable="false"
         :data-book-id="book.id"
         :class="[
@@ -81,5 +81,12 @@ function onClick(event) {
         <div v-if="reading" class="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-scrim/70" aria-hidden="true">
             <div class="h-full bg-accent" :style="{ width: `${book.progress ?? 0}%` }" />
         </div>
+
+        <span
+            class="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-max max-w-[190px] -translate-x-1/2 rounded-control border border-dorado/30 bg-surface-raised/95 px-2 py-1 text-[11px] leading-tight text-ink opacity-0 shadow-card backdrop-blur transition duration-200 group-hover:opacity-100 motion-reduce:transition-none"
+            aria-hidden="true">
+            <span class="block max-w-[180px] truncate font-medium">{{ book.title }}</span>
+            <span v-if="book.author" class="block max-w-[180px] truncate text-[10px] text-ink-muted">{{ book.author }}</span>
+        </span>
     </a>
 </template>

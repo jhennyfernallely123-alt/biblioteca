@@ -1,10 +1,12 @@
 <script setup>
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import BookcaseBand from '@/Components/BookcaseBand.vue';
 import BookDragGhost from '@/Components/BookDragGhost.vue';
 import DecorationDragGhost from '@/Components/DecorationDragGhost.vue';
 import EmptyShelf from '@/Components/EmptyShelf.vue';
+import NavIcon from '@/Components/NavIcon.vue';
+import ShelfBoard from '@/Components/ShelfBoard.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useI18n } from '@/i18n';
 import { buildBands, insertBookInBand, packBands, visualDropTarget } from '@/bookcaseBands';
@@ -14,10 +16,27 @@ import { currentSeason } from '@/seasons';
 const props = defineProps({
     books: { type: Array, default: () => [] },
     decorations: { type: Array, default: () => [] },
+    stats: {
+        type: Object,
+        default: () => ({ total: 0, pending: 0, reading: 0, finished: 0 }),
+    },
 });
 
 const { t } = useI18n();
 const season = currentSeason();
+
+const statCards = computed(() => [
+    { key: 'total', label: t('ui.library_stats_total'), icon: 'library', tone: 'bg-accent-soft text-accent' },
+    { key: 'pending', label: t('ui.library_stats_pending'), icon: 'bookmark', tone: 'bg-dorado/15 text-dorado' },
+    { key: 'reading', label: t('ui.library_stats_reading'), icon: 'reading', tone: 'bg-secondary/10 text-secondary' },
+    { key: 'finished', label: t('ui.library_stats_finished'), icon: 'check', tone: 'bg-salvia/20 text-salvia' },
+]);
+
+const collectionLabel = computed(() => {
+    const total = localBooks.value.length;
+
+    return total === 1 ? t('ui.one_book') : t('ui.books_count', { count: total });
+});
 
 const bookcaseRef = ref(null);
 const availableWidth = ref(0);
@@ -259,12 +278,73 @@ onBeforeUnmount(() => {
     <AuthenticatedLayout>
         <p id="bookcase-drag-hint" class="sr-only">{{ t('ui.drag_hint') }}</p>
 
-        <EmptyShelf v-if="localBooks.length === 0" :message="t('ui.empty_library')" />
+        <div class="space-y-5">
+            <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.library_kicker') }}</p>
+                    <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.library_title') }}</h1>
+                    <p class="mt-1 text-sm text-ink-muted">{{ t('ui.library_subtitle') }}</p>
+                </div>
+                <Link href="/books/create"
+                    class="inline-flex items-center gap-2 self-start rounded-pill bg-accent px-4 py-2.5 text-sm font-medium text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong motion-reduce:transition-none sm:self-auto">
+                    <NavIcon name="plus" :size="16" />
+                    {{ t('ui.add_book') }}
+                </Link>
+            </header>
 
-        <div
-            v-else
-            ref="bookcaseRef"
-            class="bookcase"
+            <section
+                class="relative grid overflow-hidden rounded-boutique border border-dorado/25 bg-gradient-to-br from-accent-soft/60 via-surface to-surface-raised shadow-boutique-soft sm:grid-cols-[1.15fr_0.85fr]">
+                <div class="relative z-10 space-y-2 p-5 sm:p-6">
+                    <p class="text-[11px] uppercase tracking-[0.24em] text-dorado">{{ t('ui.library_banner_kicker') }}</p>
+                    <h2 class="font-serif text-2xl leading-tight text-heading sm:text-3xl">{{ t('ui.library_banner_title') }}</h2>
+                    <p class="max-w-md text-sm text-ink-muted">{{ t('ui.library_banner_description') }}</p>
+                </div>
+                <div class="relative h-36 bg-crema sm:h-auto sm:min-h-[178px]">
+                    <img src="/biblioteca1.png" alt="" aria-hidden="true"
+                        class="library-banner-image library-banner-image--light absolute inset-0 h-full w-full object-cover">
+                    <img src="/bibllioteca2.png" alt="" aria-hidden="true"
+                        class="library-banner-image library-banner-image--dark absolute inset-0 h-full w-full object-cover">
+                </div>
+            </section>
+
+            <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                <article v-for="card in statCards" :key="card.key"
+                    class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl" :class="card.tone">
+                        <NavIcon :name="card.icon" :size="18" />
+                    </span>
+                    <p class="mt-2 font-serif text-3xl text-heading">{{ stats[card.key] }}</p>
+                    <p class="text-xs text-ink-muted">{{ card.label }}</p>
+                </article>
+            </section>
+
+            <section class="space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="font-serif text-xl text-heading sm:text-2xl">{{ t('ui.library_shelves_title') }}</h2>
+                    <Link href="/shelves"
+                        class="inline-flex items-center gap-1.5 text-xs font-medium text-accent underline-offset-4 hover:underline">
+                        {{ t('ui.library_manage') }}
+                        <NavIcon name="shelves" :size="14" />
+                    </Link>
+                </div>
+
+                <div class="rounded-boutique border border-edge/50 bg-surface-raised/40 p-3 shadow-boutique-soft sm:p-4">
+                    <div class="mb-3 flex items-center justify-between gap-2 px-1">
+                        <p class="font-serif text-lg text-heading">{{ t('ui.library_collection') }}</p>
+                        <span class="text-xs text-ink-muted">{{ collectionLabel }}</span>
+                    </div>
+
+                    <div v-if="localBooks.length === 0" class="shelf-case">
+                        <div class="shelf-case__books">
+                            <EmptyShelf :message="t('ui.empty_library')" />
+                        </div>
+                        <ShelfBoard />
+                    </div>
+
+                    <div
+                        v-else
+                        ref="bookcaseRef"
+                        class="bookcase"
             aria-describedby="bookcase-drag-hint"
             @pointerdown="onPointerDown"
             @touchstart="onTouchStart"
@@ -290,6 +370,39 @@ onBeforeUnmount(() => {
                 <span class="bookcase__door" />
                 <span class="bookcase__door" />
             </div>
+        </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <Link href="/shelves"
+                        class="group flex items-start gap-3 rounded-boutique border border-edge/50 bg-accent-soft/60 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-dorado/40 hover:shadow-boutique motion-reduce:transform-none motion-reduce:transition-none">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface/70 text-accent">
+                            <NavIcon name="shelves" :size="20" />
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-ink">{{ t('ui.library_manage_shelves') }}</span>
+                            <span class="mt-0.5 block text-xs text-ink-muted">{{ t('ui.library_manage_shelves_desc') }}</span>
+                            <span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent">
+                                {{ t('ui.library_personalize') }} <NavIcon name="arrow" :size="12" />
+                            </span>
+                        </span>
+                    </Link>
+
+                    <Link href="/decorations"
+                        class="group flex items-start gap-3 rounded-boutique border border-edge/50 bg-tertiary/10 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-dorado/40 hover:shadow-boutique motion-reduce:transform-none motion-reduce:transition-none">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface/70 text-tertiary">
+                            <NavIcon name="decorations" :size="20" />
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-ink">{{ t('ui.library_decorations_title') }}</span>
+                            <span class="mt-0.5 block text-xs text-ink-muted">{{ t('ui.library_decorations_desc') }}</span>
+                            <span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-tertiary">
+                                {{ t('ui.library_personalize') }} <NavIcon name="arrow" :size="12" />
+                            </span>
+                        </span>
+                    </Link>
+                </div>
+            </section>
         </div>
 
         <BookDragGhost
