@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import BookDragGhost from '@/Components/BookDragGhost.vue';
 import NavIcon from '@/Components/NavIcon.vue';
@@ -334,17 +334,10 @@ onBeforeUnmount(() => {
     <Head :title="t('ui.shelves_heading')" />
     <AuthenticatedLayout>
         <div class="space-y-5">
-            <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.shelves_kicker') }}</p>
-                    <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.shelves_heading') }}</h1>
-                    <p class="mt-1 text-sm text-ink-muted">{{ t('ui.shelves_subtitle') }}</p>
-                </div>
-                <Link href="/books/create"
-                    class="inline-flex items-center gap-2 self-start rounded-pill bg-accent px-4 py-2.5 text-sm font-medium text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong motion-reduce:transition-none sm:self-auto">
-                    <NavIcon name="plus" :size="16" />
-                    {{ t('ui.add_book') }}
-                </Link>
+            <header>
+                <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.shelves_kicker') }}</p>
+                <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.shelves_heading') }}</h1>
+                <p class="mt-1 text-sm text-ink-muted">{{ t('ui.shelves_subtitle') }}</p>
             </header>
 
             <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -442,15 +435,6 @@ onBeforeUnmount(() => {
                     <p class="mt-2 text-sm text-ink-muted">{{ t('ui.no_results') }}</p>
                 </div>
             </div>
-
-            <button type="button" @click="openCreateForm"
-                class="flex w-full flex-col items-center justify-center gap-1 rounded-boutique border border-dashed border-edge bg-surface/50 px-4 py-6 text-center transition duration-200 hover:border-accent hover:bg-surface motion-reduce:transition-none">
-                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent">
-                    <NavIcon name="plus" :size="20" />
-                </span>
-                <span class="text-sm font-medium text-ink">{{ t('ui.shelves_create_cta') }}</span>
-                <span class="text-xs text-ink-muted">{{ t('ui.shelves_create_hint') }}</span>
-            </button>
         </div>
 
         <BookDragGhost

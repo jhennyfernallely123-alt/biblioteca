@@ -312,18 +312,8 @@ onBeforeUnmount(() => {
             </section>
 
             <section class="space-y-3">
-                <div class="flex items-center justify-between gap-3">
-                    <h2 class="font-serif text-xl text-heading sm:text-2xl">{{ t('ui.library_shelves_title') }}</h2>
-                    <Link href="/shelves"
-                        class="inline-flex items-center gap-1.5 text-xs font-medium text-accent underline-offset-4 hover:underline">
-                        {{ t('ui.library_manage') }}
-                        <NavIcon name="shelves" :size="14" />
-                    </Link>
-                </div>
-
                 <div class="rounded-boutique border border-edge/50 bg-surface-raised/40 p-3 shadow-boutique-soft sm:p-4">
-                    <div class="mb-3 flex items-center justify-between gap-2 px-1">
-                        <p class="font-serif text-lg text-heading">{{ t('ui.library_collection') }}</p>
+                    <div class="mb-1 flex justify-end px-1">
                         <span class="text-xs text-ink-muted">{{ collectionLabel }}</span>
                     </div>
 

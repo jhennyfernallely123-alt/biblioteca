@@ -14,6 +14,10 @@ const props = defineProps({
         type: Boolean,
         default: true,
     },
+    panelClass: {
+        type: String,
+        default: '',
+    },
 });
 
 const emit = defineEmits(['close']);
@@ -120,7 +124,7 @@ const maxWidthClass = computed(() => {
                 <div
                     v-show="show"
                     class="relative z-10 mb-6 overflow-hidden rounded-modal border border-edge bg-surface shadow-modal transition-all sm:mx-auto sm:w-full"
-                    :class="maxWidthClass"
+                    :class="[maxWidthClass, panelClass]"
                 >
                     <slot v-if="showSlot" />
                 </div>

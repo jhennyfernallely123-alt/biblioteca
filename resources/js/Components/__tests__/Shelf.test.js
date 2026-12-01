@@ -112,6 +112,17 @@ describe('Shelf', () => {
         );
     });
 
+    it('enlaza el alta de libro con la estantería correspondiente', () => {
+        const wrapper = mount(Shelf, {
+            props: { shelf: makeShelf() },
+        });
+
+        const addLink = wrapper.findAll('a').find((link) => link.text().includes('Añadir'));
+
+        expect(addLink).toBeTruthy();
+        expect(addLink.attributes('href')).toBe('/books/create?shelf_id=7');
+    });
+
     it('muestra las estanterías vacías compactas y permite expandirlas', async () => {
         const wrapper = mount(Shelf, {
             props: { shelf: makeShelf({ books: [] }) },

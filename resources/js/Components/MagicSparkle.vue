@@ -1,0 +1,11 @@
+<script setup>
+defineProps({
+    size: { type: Number, default: 12 },
+});
+</script>
+
+<template>
+    <svg :width="size" :height="size" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z" />
+    </svg>
+</template>

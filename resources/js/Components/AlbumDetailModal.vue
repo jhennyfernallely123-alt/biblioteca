@@ -1,9 +1,12 @@
 <script setup>
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import CollectibleDetailLayout from './CollectibleDetailLayout.vue';
 import LibrarySticker from './LibrarySticker.vue';
-import CardEmblem from './CardEmblem.vue';
+import LiteraryEnvelope from './LiteraryEnvelope.vue';
+import MagicSparkle from './MagicSparkle.vue';
 import { useI18n } from '@/i18n';
 
-defineProps({
+const props = defineProps({
     show: { type: Boolean, default: false },
     item: { type: Object, default: null },
 });
@@ -11,79 +14,132 @@ defineProps({
 const emit = defineEmits(['close', 'open-card']);
 
 const { t } = useI18n();
+
+const opening = ref(false);
+const isCard = computed(() => props.item?.type === 'card');
+const rarity = computed(() => (['comun', 'rara', 'epica'].includes(props.item?.rarity) ? props.item.rarity : 'comun'));
+const kicker = computed(() => (isCard.value ? t('ui.album_correspondence') : t('ui.album_stickers_kicker')));
+const subtitle = computed(() => {
+    if (!props.item) return '';
+
+    return isCard.value
+        ? t('ui.album_universe_label', { name: props.item.category })
+        : (props.item.category ?? '');
+});
+const quote = computed(() => (isCard.value ? t('ui.album_card_quote') : t('ui.album_sticker_quote')));
+
+let openingTimer = null;
+
+function clearOpeningTimer() {
+    if (openingTimer) {
+        clearTimeout(openingTimer);
+        openingTimer = null;
+    }
+}
+
+function prefersReducedMotion() {
+    return typeof window === 'undefined'
+        || typeof window.matchMedia !== 'function'
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function close() {
+    clearOpeningTimer();
+    opening.value = false;
+    emit('close');
+}
+
+function openLetter() {
+    if (!isCard.value || !props.item || opening.value) {
+        return;
+    }
+
+    if (prefersReducedMotion()) {
+        emit('open-card', props.item.key);
+        return;
+    }
+
+    opening.value = true;
+    openingTimer = setTimeout(() => {
+        opening.value = false;
+        openingTimer = null;
+        emit('open-card', props.item.key);
+    }, 1100);
+}
+
+watch(() => props.show, (show) => {
+    if (!show) {
+        clearOpeningTimer();
+        opening.value = false;
+    }
+});
+
+onBeforeUnmount(clearOpeningTimer);
 </script>
 
 <template>
-    <div
-        v-if="show"
-        class="fixed inset-0 bg-ink/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-        @click.self="emit('close')"
-    >
-        <div class="bg-surface rounded-modal border border-edge shadow-2xl max-w-md w-full p-6 transform animate-popIn">
-            <button
-                type="button"
-                class="absolute top-4 right-4 text-ink-muted hover:text-ink w-10 h-10 rounded-control flex items-center justify-center"
-                @click="emit('close')"
-            >
-                <span class="text-tinta">✕</span>
+    <CollectibleDetailLayout :show="show" :kicker="kicker" :rarity="rarity" :name="item?.name ?? ''"
+        :subtitle="subtitle" :quote="quote" @close="close">
+        <template #visual>
+            <div v-if="isCard" class="relative mt-4 w-full max-w-[300px]" aria-hidden="true">
+                <span class="pointer-events-none absolute inset-0 rounded-full border border-dorado/10"></span>
+                <span class="pointer-events-none absolute inset-[6%] rounded-full border border-dorado/15"></span>
+
+                <MagicSparkle :size="16" class="absolute -left-2 top-2 text-dorado/80" />
+                <MagicSparkle :size="12" class="absolute -right-1 top-8 text-dorado/60" />
+                <MagicSparkle :size="20" class="absolute -right-3 bottom-4 text-dorado/75" />
+                <MagicSparkle :size="10" class="absolute bottom-1 left-2 text-dorado/50" />
+
+                <div class="relative aspect-[8/5] w-full">
+                    <LiteraryEnvelope class="h-full w-full" size="lg" :emblem="item.emblem ?? 'star'"
+                        :rarity="rarity" :opening="opening" />
+                </div>
+            </div>
+
+            <div v-else-if="item" class="relative mt-4 w-full max-w-[300px]" aria-hidden="true">
+                <span class="pointer-events-none absolute inset-0 rounded-full border border-dorado/10"></span>
+                <span class="pointer-events-none absolute inset-[6%] rounded-full border border-dorado/15"></span>
+
+                <MagicSparkle :size="18" class="absolute left-1 top-4 text-dorado/80" />
+                <MagicSparkle :size="12" class="absolute right-1 top-10 text-dorado/60" />
+                <MagicSparkle :size="20" class="absolute bottom-7 right-2 text-dorado/75" />
+                <MagicSparkle :size="10" class="absolute bottom-2 left-3 text-dorado/50" />
+
+                <div class="relative mx-auto flex aspect-square w-full max-w-[270px] items-center justify-center">
+                    <span class="pointer-events-none absolute inset-3 rounded-boutique bg-dorado/15 blur-2xl"></span>
+
+                    <div
+                        class="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[22px] border border-dorado/35 bg-gradient-to-br from-surface-raised via-surface to-accent-soft/30 p-4 shadow-boutique-soft">
+                        <span class="pointer-events-none absolute inset-2.5 rounded-[16px] border border-dorado/15"
+                            aria-hidden="true"></span>
+                        <LibrarySticker :key="item.key" :sticker="item.key" :size="176" />
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template #action>
+            <button v-if="isCard" type="button" data-open-card
+                class="inline-flex w-full items-center justify-center gap-2 rounded-pill bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong hover:shadow-boutique disabled:cursor-wait disabled:opacity-80 motion-reduce:transition-none"
+                :disabled="opening" :aria-busy="opening" @click="openLetter">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                    aria-hidden="true">
+                    <path d="M3 10l9-6 9 6" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M5 9v10h14V9" stroke-linejoin="round" />
+                    <path d="M5 19l5.5-5M19 19l-5.5-5" stroke-linecap="round" />
+                </svg>
+                {{ t('ui.cards_open_letter') }}
             </button>
 
-            <div class="text-center pt-2">
-                <div class="w-40 h-40 mx-auto mb-4 flex flex-col items-center justify-center gap-1 rounded-xl border border-edge bg-surface/80 p-2">
-                    <component
-                        v-if="item"
-                        :is="item.type === 'sticker' ? LibrarySticker : CardEmblem"
-                        :key="item.key"
-                        :sticker="item.key"
-                        :name="item.emblem ?? 'star'"
-                        :size="item.type === 'sticker' ? 112 : 88"
-                    />
-                </div>
-
-                <span
-                    v-if="item"
-                    class="inline-block px-3 py-1 text-[10px] font-bold rounded-full mb-2"
-                    :class="{
-                        'bg-amber-100 text-amber-700': item.rarity === 'epica',
-                        'bg-blue-100 text-blue-700': item.rarity === 'rara',
-                        'bg-surface text-ink-muted': item.rarity === 'comun',
-                    }"
-                >
-                    {{ t(`ui.album_rarity_${item.rarity}`) }}
-                </span>
-
-                <h3 v-if="item" class="font-serif font-bold text-xl text-tinta mb-1">
-                    {{ item.name }}
-                </h3>
-                <p v-if="item" class="text-sm text-ink-muted mb-4 px-2">
-                    {{ item.category }}
-                </p>
-
-                <button
-                    v-if="item && item.type === 'card'"
-                    type="button"
-                    data-open-card
-                    class="mb-3 w-full min-h-11 rounded-control border border-dorado/50 px-3 py-2 text-sm text-tinta hover:bg-pergamino"
-                    @click="emit('open-card', item.key)"
-                >
-                    {{ t('ui.cards_open_letter') }}
-                </button>
-
-                <button type="button" v-if="item" class="w-full py-3 bg-accent text-white font-bold rounded-control hover:bg-accent/90 transition" @click="emit('close')">
-                    {{ t('ui.album_understood') }}
-                </button>
-            </div>
-        </div>
-    </div>
+            <button v-else-if="item" type="button"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-pill bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong hover:shadow-boutique motion-reduce:transition-none"
+                @click="close">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    aria-hidden="true">
+                    <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                {{ t('ui.album_understood') }}
+            </button>
+        </template>
+    </CollectibleDetailLayout>
 </template>
-
-<style>
-.animate-popIn {
-    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-@keyframes popIn {
-    0% { transform: scale(0.5); opacity: 0; }
-    80% { transform: scale(1.08); }
-    100% { transform: scale(1); opacity: 1; }
-}
-</style>

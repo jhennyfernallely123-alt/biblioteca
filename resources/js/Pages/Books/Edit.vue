@@ -1,8 +1,9 @@
 <script setup>
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import BookField from '@/Components/BookField.vue';
+import NavIcon from '@/Components/NavIcon.vue';
 import RatingField from '@/Components/RatingField.vue';
-import FloatingInput from '@/Components/FloatingInput.vue';
 import ReadingLightbox from '@/Components/ReadingLightbox.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useI18n } from '@/i18n';
@@ -36,7 +37,7 @@ function openCoverPicker() {
 const form = useForm({
     title: props.book.title ?? '',
     author: props.book.author ?? '',
-    genre: props.book.genre ?? null,
+    genre: props.book.genre ?? '',
     isbn: props.book.isbn ?? '',
     publisher: props.book.publisher ?? '',
     published_year: props.book.published_year ?? null,
@@ -66,109 +67,144 @@ function destroy() {
 <template>
     <Head :title="t('ui.edit_page_title', { title: book.title })" />
     <AuthenticatedLayout>
-        <div class="mx-auto w-full max-w-3xl">
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-2xl sm:text-3xl">{{ t('ui.edit_book_title') }}</h1>
-                <Link href="/" class="rounded-control bg-accent px-3 py-2 text-sm sm:px-4 sm:py-2 text-on-accent sm:text-base hover:bg-accent-strong">
+        <div class="mx-auto w-full max-w-5xl space-y-5">
+            <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.edit_book_kicker') }}</p>
+                    <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.edit_book_title') }}</h1>
+                    <p class="mt-1 text-sm text-ink-muted">{{ t('ui.edit_book_subtitle') }}</p>
+                </div>
+                <Link href="/"
+                    class="inline-flex items-center gap-2 self-end rounded-pill border border-edge bg-surface px-4 py-2.5 text-sm font-medium text-ink transition duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none">
+                    <NavIcon name="back" :size="16" />
                     {{ t('ui.back') }}
                 </Link>
-            </div>
+            </header>
 
-            <form class="w-full" @submit.prevent="submit">
-            <div class="flex flex-row items-stretch gap-3 sm:gap-6">
-                <div class="flex w-24 shrink-0 flex-col items-center gap-4 sm:w-[180px]">
-                    <div class="relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-edge">
-                        <img
-                            v-if="coverUrl"
-                            :src="coverUrl"
-                            :alt="t('ui.cover_alt', { title: book.title })"
-                            class="h-full w-full object-cover"
-                        >
-                        <div v-else class="flex h-full items-center justify-center p-2 text-center font-serif text-sm text-ink sm:p-4">
-                            {{ book.title }}
-                        </div>
+            <form class="space-y-5" @submit.prevent="submit">
+                <div class="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+                    <div class="space-y-5">
+                        <section class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft">
+                            <div class="relative aspect-[2/3] overflow-hidden rounded-xl bg-surface-sunken shadow-card">
+                                <img v-if="coverUrl" :src="coverUrl"
+                                    :alt="t('ui.cover_alt', { title: book.title })"
+                                    class="h-full w-full object-contain">
 
-                        <button
-                            type="button"
-                            class="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full border border-edge bg-surface-raised/90 text-ink shadow-card transition-colors hover:bg-surface hover:text-accent"
-                            :aria-label="t('ui.change_cover')"
-                            :title="t('ui.change_cover')"
-                            @click="openCoverPicker"
-                        >
-                            <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                                <path d="M2.5 5.5h2l1-1.5h5l1 1.5h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
-                                <circle cx="8" cy="9" r="2.2" stroke="currentColor" stroke-width="1.3" />
-                            </svg>
+                                <div v-else class="flex h-full items-center justify-center p-4 text-center font-serif text-lg text-ink">
+                                    {{ book.title }}
+                                </div>
+                            </div>
+
+                            <input ref="coverInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
+                                @change="onCoverChange">
+
+                            <button type="button" @click="openCoverPicker"
+                                class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-pill border border-accent/40 bg-accent-soft/50 px-3 py-2 text-xs font-medium text-accent transition duration-200 hover:bg-accent-soft motion-reduce:transition-none">
+                                <NavIcon name="camera" :size="15" />
+                                {{ t('ui.change_cover') }}
+                            </button>
+
+                            <div class="mt-3 text-center">
+                                <p class="font-serif text-lg leading-tight text-heading">{{ form.title || book.title }}</p>
+                                <p class="text-xs text-ink-muted">{{ form.author || book.author }}</p>
+                            </div>
+                        </section>
+
+                        <section class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft">
+                            <h2 class="inline-flex items-center gap-2 font-serif text-lg text-heading">
+                                <NavIcon name="reviews" :size="17" class="text-dorado" />
+                                {{ t('ui.book_ratings_title') }}
+                            </h2>
+
+                            <div class="mt-2 divide-y divide-edge/50">
+                                <div v-for="field in ratingFields" :key="field.key" class="py-2.5">
+                                    <RatingField v-model="form[field.key]" :kind="field.kind" :label="t(field.label)" row />
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="space-y-5">
+                        <section class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft sm:p-5">
+                            <div class="mb-4 flex items-start gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                                    <NavIcon name="book" :size="20" />
+                                </span>
+                                <div>
+                                    <h2 class="font-serif text-lg text-heading">{{ t('ui.book_info_title') }}</h2>
+                                    <p class="text-xs text-ink-muted">{{ t('ui.book_info_subtitle') }}</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <BookField v-model="form.title" :label="t('ui.title_placeholder')"
+                                    :placeholder="t('ui.title_placeholder')" :error="form.errors.title" />
+                                <BookField v-model="form.author" :label="t('ui.author_placeholder')"
+                                    :placeholder="t('ui.author_placeholder')" :error="form.errors.author" />
+                                <BookField v-model="form.isbn" :label="t('ui.isbn')" :placeholder="t('ui.isbn')"
+                                    :error="form.errors.isbn" />
+                                <BookField v-model="form.publisher" :label="t('ui.publisher_placeholder')"
+                                    :placeholder="t('ui.publisher_placeholder')" :error="form.errors.publisher" />
+
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <BookField v-model="form.published_year" type="number" number
+                                        :label="t('ui.year_placeholder')" :placeholder="t('ui.year_placeholder')"
+                                        :error="form.errors.published_year" />
+                                    <BookField v-model="form.total_pages" type="number" number min="1"
+                                        inputmode="numeric" :label="t('ui.reading_total_pages')"
+                                        :placeholder="t('ui.reading_total_pages')" :error="form.errors.total_pages" />
+                                </div>
+
+                                <BookField v-model="form.genre" as="select" :label="t('ui.reviews_genre')"
+                                    :error="form.errors.genre">
+                                    <option value="">—</option>
+                                    <option v-for="g in genres" :key="g" :value="g">{{ t(`ui.genre_${g}`) }}</option>
+                                </BookField>
+                            </div>
+                        </section>
+
+                        <section class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft sm:p-5">
+                            <div class="mb-4 flex items-start gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tertiary/10 text-tertiary">
+                                    <NavIcon name="feather" :size="20" />
+                                </span>
+                                <div>
+                                    <h2 class="font-serif text-lg text-heading">{{ t('ui.book_notes_title') }}</h2>
+                                    <p class="text-xs text-ink-muted">{{ t('ui.book_notes_help') }}</p>
+                                </div>
+                            </div>
+
+                            <BookField v-model="form.notes" as="textarea" :rows="6"
+                                :label="t('ui.notes_placeholder')" :placeholder="t('ui.book_notes_help')"
+                                :error="form.errors.notes" />
+                        </section>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <button type="button" @click="destroy"
+                        class="inline-flex items-center justify-center gap-2 rounded-pill border border-danger/60 px-4 py-2.5 text-sm font-medium text-danger transition duration-200 hover:bg-danger/10 motion-reduce:transition-none">
+                        <NavIcon name="trash" :size="16" />
+                        {{ t('ui.delete_book') }}
+                    </button>
+
+                    <div class="flex flex-col gap-2 sm:flex-row">
+                        <button type="button" @click="readingOpen = true"
+                            class="inline-flex items-center justify-center gap-2 rounded-pill border border-secondary/40 bg-secondary/10 px-4 py-2.5 text-sm font-medium text-secondary transition duration-200 hover:bg-secondary/20 motion-reduce:transition-none">
+                            <NavIcon name="reading" :size="16" />
+                            {{ t('ui.reading_open') }}
+                        </button>
+
+                        <button type="submit" :disabled="form.processing"
+                            class="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-5 py-2.5 text-sm font-medium text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong hover:shadow-boutique disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none">
+                            <NavIcon name="check" :size="16" />
+                            {{ t('ui.save_changes') }}
                         </button>
                     </div>
-
-                    <div
-                        class="flex w-full flex-1 flex-col justify-between gap-2 py-2 max-sm:[&_[data-rating-field]]:flex-col max-sm:[&_[data-rating-field]]:items-start max-sm:[&_[data-rating-field]]:gap-0.5"
-                        role="group"
-                        :aria-label="t('ui.rating_heading')"
-                    >
-                        <RatingField
-                            v-for="field in ratingFields"
-                            :key="field.key"
-                            v-model="form[field.key]"
-                            :kind="field.kind"
-                            :label="t(field.label)"
-                        />
-                    </div>
                 </div>
-
-                <div class="min-w-0 flex-1 space-y-3">
-                    <FloatingInput v-model="form.title" :label="t('ui.title_placeholder')" :placeholder="t('ui.title_placeholder')" :error="form.errors.title" />
-
-                    <FloatingInput v-model="form.author" :label="t('ui.author_placeholder')" :placeholder="t('ui.author_placeholder')" :error="form.errors.author" />
-                    <FloatingInput v-model="form.isbn" :label="t('ui.isbn')" :placeholder="t('ui.isbn')" :error="form.errors.isbn" />
-                    <FloatingInput v-model="form.publisher" :label="t('ui.publisher_placeholder')" :placeholder="t('ui.publisher_placeholder')" :error="form.errors.publisher" />
-                    <FloatingInput v-model="form.published_year" type="number" number :label="t('ui.year_placeholder')" :placeholder="t('ui.year_placeholder')" :error="form.errors.published_year" />
-                    <FloatingInput v-model="form.total_pages" type="number" number min="1" inputmode="numeric" :label="t('ui.reading_total_pages')" :placeholder="t('ui.reading_total_pages')" :error="form.errors.total_pages" />
-                    <FloatingInput v-model="form.genre" as="select" :label="t('ui.reviews_genre')" :error="form.errors.genre">
-                        <option value="">—</option>
-                        <option v-for="g in genres" :key="g" :value="g">{{ t(`ui.genre_${g}`) }}</option>
-                    </FloatingInput>
-                </div>
-            </div>
-
-            <div class="mt-4 space-y-3">
-                <FloatingInput v-model="form.notes" as="textarea" :label="t('ui.notes_placeholder')" :placeholder="t('ui.notes_placeholder')" :error="form.errors.notes" />
-
-                <input
-                    ref="coverInput"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="hidden"
-                    @change="onCoverChange"
-                />
-
-                <div class="flex flex-wrap gap-2">
-                    <button
-                        type="button"
-                        class="flex items-center gap-2 rounded-control border border-accent/40 px-4 py-2 text-accent hover:bg-accent/10"
-                        @click="readingOpen = true"
-                    >
-                        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <path d="M5 3.2v9.6L13 8z" />
-                        </svg>
-                        {{ t('ui.reading_open') }}
-                    </button>
-                    <button type="submit" class="rounded-control bg-accent px-4 py-2 text-on-accent hover:bg-accent-strong" :disabled="form.processing">
-                        {{ t('ui.save') }}
-                    </button>
-                    <button type="button" class="rounded-control border border-danger px-4 py-2 text-danger hover:bg-danger/10" @click="destroy">
-                        {{ t('ui.delete') }}
-                    </button>
-                </div>
-            </div>
-        </form>
+            </form>
         </div>
 
-        <ReadingLightbox
-            v-if="readingOpen"
-            :book="book"
-            @close="readingOpen = false"
-        />
+        <ReadingLightbox v-if="readingOpen" :book="book" @close="readingOpen = false" />
     </AuthenticatedLayout>
 </template>

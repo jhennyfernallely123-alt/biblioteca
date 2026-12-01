@@ -8,6 +8,7 @@ const props = defineProps({
     letter: { type: Object, default: null },
     copies: { type: Number, default: 0 },
     duplicate: { type: Boolean, default: false },
+    literary: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['close']);
@@ -23,8 +24,9 @@ const paragraphs = computed(
 </script>
 
 <template>
-    <Modal :show="show" max-width="2xl" @close="emit('close')">
-        <article v-if="letter" class="card-letter p-5 md:p-8">
+    <Modal :show="show" max-width="2xl" :panel-class="literary ? 'letter-modal-panel' : ''"
+        @close="emit('close')">
+        <article v-if="letter" class="card-letter p-5 md:p-8" :class="{ 'card-letter--literary': literary }">
             <header class="mb-6 flex items-start justify-between gap-4">
                 <h2 class="font-serif text-lg text-tinta">
                     {{ t('ui.cards_letter_from', { character: letter.card.character }) }}
@@ -40,7 +42,8 @@ const paragraphs = computed(
                 </button>
             </header>
 
-            <div class="card-letter__body px-1 text-base md:px-6">
+            <div class="card-letter__body px-1 text-base md:px-6"
+                :class="{ 'letter-body-scroll': literary }">
                 <p
                     v-for="(paragraph, index) in paragraphs"
                     :key="index"
@@ -60,3 +63,25 @@ const paragraphs = computed(
         </article>
     </Modal>
 </template>
+
+<style>
+.letter-modal-panel.letter-modal-panel {
+    border-radius: 22px;
+    border-color: color-mix(in srgb, var(--color-dorado) 50%, transparent);
+    background: transparent;
+}
+
+.card-letter--literary {
+    border-radius: 22px;
+}
+
+.card-letter--literary .letter-body-scroll {
+    max-height: min(55vh, 30rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: break-word;
+    padding-right: 0.4rem;
+    scrollbar-color: color-mix(in srgb, var(--color-dorado) 55%, transparent) transparent;
+    scrollbar-width: thin;
+}
+</style>

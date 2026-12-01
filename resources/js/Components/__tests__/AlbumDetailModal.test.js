@@ -16,6 +16,7 @@ describe('AlbumDetailModal', () => {
 
     it('muestra la pegatina de un sticker', () => {
         const wrapper = mount(AlbumDetailModal, {
+            global: { stubs: { Teleport: true } },
             props: {
                 show: true,
                 item: {
@@ -31,10 +32,14 @@ describe('AlbumDetailModal', () => {
 
         expect(wrapper.find('.library-sticker__image').exists()).toBe(true);
         expect(wrapper.find('.card-envelope').exists()).toBe(false);
+        expect(wrapper.text()).toContain('Tesoros coleccionables');
+        expect(wrapper.text()).toContain('Un pequeño tesoro que forma parte de tu aventura literaria');
+        expect(wrapper.text()).toContain('Un tesoro de tu colección personal');
     });
 
     it('muestra el emblema de una carta sin monograma', () => {
         const wrapper = mount(AlbumDetailModal, {
+            global: { stubs: { Teleport: true } },
             props: {
                 show: true,
                 item: {
@@ -57,6 +62,7 @@ describe('AlbumDetailModal', () => {
 
     it('muestra la categoría sin placeholder', () => {
         const wrapper = mount(AlbumDetailModal, {
+            global: { stubs: { Teleport: true } },
             props: {
                 show: true,
                 item: {
@@ -75,6 +81,7 @@ describe('AlbumDetailModal', () => {
 
     it('no muestra la clave interna ni la fecha ISO', () => {
         const wrapper = mount(AlbumDetailModal, {
+            global: { stubs: { Teleport: true } },
             props: {
                 show: true,
                 item: {
@@ -94,6 +101,7 @@ describe('AlbumDetailModal', () => {
 
     it('ofrece abrir la carta solo para cartas y emite su clave', async () => {
         const card = mount(AlbumDetailModal, {
+            global: { stubs: { Teleport: true } },
             props: {
                 show: true,
                 item: {
@@ -107,6 +115,7 @@ describe('AlbumDetailModal', () => {
             },
         });
         const sticker = mount(AlbumDetailModal, {
+            global: { stubs: { Teleport: true } },
             props: {
                 show: true,
                 item: {
@@ -121,6 +130,8 @@ describe('AlbumDetailModal', () => {
 
         expect(card.find('[data-open-card]').exists()).toBe(true);
         expect(sticker.find('[data-open-card]').exists()).toBe(false);
+        expect(card.text()).not.toContain('Entendido');
+        expect(sticker.text()).toContain('Entendido');
 
         await card.find('[data-open-card]').trigger('click');
 
