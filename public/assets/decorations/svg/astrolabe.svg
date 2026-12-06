@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="astro-metal" x1="80" y1="54" x2="180" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D69B"/><stop offset="0.5" stop-color="#B08B4E"/><stop offset="1" stop-color="#6B4F3A"/>
+    </linearGradient>
+    <radialGradient id="astro-disc" cx="0.4" cy="0.35" r="0.7">
+      <stop stop-color="#FFF5D8"/><stop offset="0.65" stop-color="#D9B87E"/><stop offset="1" stop-color="#8A6D3A"/>
+    </radialGradient>
+    <filter id="astro-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="229" rx="58" ry="9" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#astro-shadow)">
+    <circle cx="128" cy="111" r="64" fill="url(#astro-disc)" opacity="0.46"/>
+    <circle cx="128" cy="111" r="58" fill="none" stroke="url(#astro-metal)" stroke-width="4"/>
+    <circle cx="128" cy="111" r="44" fill="none" stroke="#8A6D3A" stroke-width="2" opacity="0.55"/>
+    <path d="M128 47v128M64 111h128M84 67l88 88M172 67l-88 88" stroke="#8A6D3A" stroke-width="2" opacity="0.45"/>
+    <circle cx="128" cy="111" r="7" fill="url(#astro-metal)"/>
+    <path d="M128 111 93 205M128 111l35 94" stroke="url(#astro-metal)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M99 190 88 220M157 190l11 30" stroke="url(#astro-metal)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="128" cy="111" r="15" fill="none" stroke="#F4D69B" stroke-width="3"/>
+    <path d="M128 58v10M128 154v10M75 111h10M171 111h10" stroke="#F4D69B" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <path d="M128 93l4.5 12.5L145 110l-12.5 4.5L128 127l-4.5-12.5L111 110l12.5-4.5Z" fill="#F4D69B" opacity="0.85"/>
+    <path d="M98 66c16-10 42-13 60-5" fill="none" stroke="#FFF4D8" stroke-width="2" opacity="0.55"/>
+  </g>
+</svg>

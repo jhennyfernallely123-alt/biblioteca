@@ -77,7 +77,42 @@ it('añade un objeto al final de la primera estantería', function () {
         ->and($decoration->after_book_id)->toBe($last->id)
         ->and($decoration->sort)->toBe(0)
         ->and($decoration->kind)->toBe('cup')
-        ->and($decoration->color)->toBe('rose');
+        ->and($decoration->color)->toBe('rose')
+        ->and($decoration->band)->toBe(0)
+        ->and($decoration->x)->toBe(82.0)
+        ->and($decoration->scale)->toBe(1.0);
+});
+
+it('coloca una decoración en la última banda existente sin crear otra', function () {
+    $shelf = Shelf::factory()->for($this->user)->create(['position' => 0]);
+    Book::factory()->for($this->user)->for($shelf)->create(['band' => 0, 'band_position' => 0]);
+    Book::factory()->for($this->user)->for($shelf)->create(['band' => 1, 'band_position' => 0]);
+
+    $this->post(route('decorations.store'), ['kind' => 'lamp', 'color' => 'cream'])
+        ->assertRedirect();
+
+    $decoration = $this->user->decorations()->sole();
+
+    expect($decoration->band)->toBe(1)
+        ->and($decoration->scale)->toBe(1.0)
+        ->and($this->user->books()->max('band'))->toBe(1);
+});
+
+it('actualiza posición y escala sin tocar la estantería', function () {
+    $shelf = Shelf::factory()->for($this->user)->create();
+    $decoration = Decoration::factory()->for($this->user)->for($shelf)->create();
+
+    $this->patch(route('decorations.update', $decoration), [
+        'band' => 2,
+        'x' => 41.5,
+        'scale' => 1.35,
+    ])->assertRedirect()
+        ->assertSessionHas('success', __('ui.decoration_position_saved'));
+
+    expect($decoration->fresh()->band)->toBe(2)
+        ->and($decoration->fresh()->x)->toBe(41.5)
+        ->and($decoration->fresh()->scale)->toBe(1.35)
+        ->and($decoration->fresh()->shelf_id)->toBe($shelf->id);
 });
 
 it('apila varios objetos en el mismo hueco', function () {
@@ -268,8 +303,9 @@ it('entrega solo las decoraciones propias en el módulo de decoraciones', functi
             ->where('decorations.0.shelf.name', 'Mi estantería'));
 });
 
-it('el catálogo tiene veinticuatro tipos', function () {
-    expect(Decoration::KINDS)->toHaveCount(24);
+it('conserva los tipos originales y añade los de temporada', function () {
+    expect(Decoration::KINDS)->toContain('cup', 'open_book', 'photo_frame')
+        ->and(Decoration::KINDS)->toContain('arbol_de_navidad', 'calabaza_iluminada', 'libro_encantado');
 });
 
 it('acepta los nueve tipos nuevos de decoración', function (string $kind) {
@@ -296,4 +332,21 @@ it('acepta los nueve tipos nuevos de decoración', function (string $kind) {
     'typewriter',
     'open_book',
     'owl',
+]);
+
+it('acepta decoraciones de temporada sin perder su identificador', function (string $kind) {
+    Shelf::factory()->for($this->user)->create([
+        'name' => 'Mi estantería',
+        'position' => 0,
+    ]);
+
+    $this->post(route('decorations.store'), ['kind' => $kind, 'color' => 'cream'])
+        ->assertRedirect();
+
+    expect($this->user->decorations()->sole()->kind)->toBe($kind);
+})->with([
+    'libro_encantado',
+    'calabaza_iluminada',
+    'arbol_de_navidad',
+    'carta_de_amor',
 ]);

@@ -1,8 +1,10 @@
 # Fuentes de las decoraciones
 
-Fecha: 2026-11-18
+Fecha: 2026-12-01
 
-Los 24 objetos se obtuvieron con la API pública de 3D Asset Server y se renderizaron en local a PNG transparente. Todos los modelos usados son CC0, sin obligación de atribución.
+La colección incorpora 156 ilustraciones nuevas WebP con fondo transparente en `illustrated/`, normalizadas a 512×512 WebP. 19 de los 24 objetos existentes ya usan esas imágenes; los 5 sin reemplazo directo conservan una ilustración SVG en `svg/`. Los PNG anteriores se conservan como respaldo y no se eliminan.
+
+Los PNG originales se obtuvieron el 2026-11-18 con la API pública de 3D Asset Server y se renderizaron en local a PNG transparente. Todos los modelos usados son CC0, sin obligación de atribución.
 
 | Tipo | Modelo | Proveedor | Licencia | Página |
 |---|---|---|---|---|

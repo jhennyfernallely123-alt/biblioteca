@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="mag-glass" x1="58" y1="50" x2="162" y2="158" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="0.55" stop-color="#F8E8C8" stop-opacity="0.22"/><stop offset="1" stop-color="#C2A878" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="mag-gold" x1="58" y1="52" x2="184" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D69B"/><stop offset="0.5" stop-color="#B08B4E"/><stop offset="1" stop-color="#6B4F3A"/>
+    </linearGradient>
+    <linearGradient id="mag-handle" x1="142" y1="154" x2="208" y2="222" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8C5A38"/><stop offset="1" stop-color="#4C2E1D"/>
+    </linearGradient>
+    <filter id="mag-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="230" rx="58" ry="9" fill="#6B4F3A" opacity="0.13"/>
+  <g filter="url(#mag-shadow)">
+    <path d="M128 168 198 222" stroke="url(#mag-handle)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M128 168 198 222" stroke="#E8C887" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    <circle cx="106" cy="102" r="58" fill="url(#mag-glass)" stroke="url(#mag-gold)" stroke-width="9"/>
+    <circle cx="106" cy="102" r="48" fill="none" stroke="#F4D69B" stroke-width="2" opacity="0.55"/>
+    <path d="M72 78c10-19 31-30 52-27-20 5-36 16-46 34Z" fill="#FFFFFF" opacity="0.5"/>
+    <path d="M79 120c9 12 22 18 35 18" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+    <path d="M58 104c2-22 17-40 37-47" fill="none" stroke="#FFF4D8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    <path d="M86 94c10 9 26 8 34-4" fill="none" stroke="#7A9A7E" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+    <path d="M104 77c3 10 2 19-2 27" fill="none" stroke="#D9AD61" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <circle cx="151" cy="182" r="8" fill="url(#mag-gold)"/>
+  </g>
+</svg>

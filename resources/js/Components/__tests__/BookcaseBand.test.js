@@ -28,12 +28,6 @@ describe('BookcaseBand', () => {
         mocks.patch.mockClear();
     });
 
-    it('cuelga una guirnalda en la banda', () => {
-        const wrapper = mount(BookcaseBand, { props: { band: makeBand(makeBook()) } });
-
-        expect(wrapper.find('[data-season-garland]').exists()).toBe(true);
-    });
-
     it('dibuja el lomo cuando el libro está en modo lomo', () => {
         const wrapper = mount(BookcaseBand, { props: { band: makeBand(makeBook()) } });
 

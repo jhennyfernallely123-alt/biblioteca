@@ -1,53 +1,45 @@
 <script setup>
-import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import BookcaseBand from '@/Components/BookcaseBand.vue';
 import BookDragGhost from '@/Components/BookDragGhost.vue';
-import DecorationDragGhost from '@/Components/DecorationDragGhost.vue';
-import EmptyShelf from '@/Components/EmptyShelf.vue';
 import NavIcon from '@/Components/NavIcon.vue';
-import ShelfBoard from '@/Components/ShelfBoard.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useI18n } from '@/i18n';
-import { buildBands, insertBookInBand, packBands, visualDropTarget } from '@/bookcaseBands';
+import { buildBands, insertBookInBand, visualDropTarget } from '@/bookcaseBands';
+import { decorationBaseSize } from '@/decorationSizes';
 import { useLibraryDrag } from '@/useLibraryDrag';
-import { currentSeason } from '@/seasons';
 
 const props = defineProps({
     books: { type: Array, default: () => [] },
     decorations: { type: Array, default: () => [] },
-    stats: {
-        type: Object,
-        default: () => ({ total: 0, pending: 0, reading: 0, finished: 0 }),
-    },
 });
 
 const { t } = useI18n();
-const season = currentSeason();
-
-const statCards = computed(() => [
-    { key: 'total', label: t('ui.library_stats_total'), icon: 'library', tone: 'bg-accent-soft text-accent' },
-    { key: 'pending', label: t('ui.library_stats_pending'), icon: 'bookmark', tone: 'bg-dorado/15 text-dorado' },
-    { key: 'reading', label: t('ui.library_stats_reading'), icon: 'reading', tone: 'bg-secondary/10 text-secondary' },
-    { key: 'finished', label: t('ui.library_stats_finished'), icon: 'check', tone: 'bg-salvia/20 text-salvia' },
-]);
-
-const collectionLabel = computed(() => {
-    const total = localBooks.value.length;
-
-    return total === 1 ? t('ui.one_book') : t('ui.books_count', { count: total });
-});
-
-const bookcaseRef = ref(null);
-const availableWidth = ref(0);
-const isDesktop = ref(false);
-let mediaQuery = null;
-let resizeObserver = null;
 
 const localBooks = ref(props.books.map((book) => ({ ...book })));
 const localDecorations = ref(props.decorations.map((decoration) => ({ ...decoration })));
+const editMode = ref(false);
+const selectedId = ref(null);
+const selectedSnapshot = ref(null);
+const draggingDecorationId = ref(null);
 const notice = ref(null);
 let noticeTimer = null;
+let decorationDrag = null;
+
+const bands = computed(() => buildBands(localBooks.value, localDecorations.value));
+const visibleBands = computed(() => bands.value);
+const selectedDecoration = computed(
+    () => localDecorations.value.find((decoration) => decoration.id === selectedId.value) ?? null
+);
+const shelfOptions = computed(() =>
+    visibleBands.value.map((band, index) => ({
+        id: band.id,
+        label: t('ui.library_shelf_number', { number: index + 1 }),
+    }))
+);
+const selectedPosition = computed(() => Math.round(selectedDecoration.value?.x ?? 50));
+const selectedScale = computed(() => Math.round((selectedDecoration.value?.scale ?? 1) * 100));
 
 watch(
     () => props.books,
@@ -61,18 +53,13 @@ watch(
     () => props.decorations,
     (decorations) => {
         localDecorations.value = (decorations ?? []).map((decoration) => ({ ...decoration }));
+
+        if (selectedId.value && !selectedDecoration.value) {
+            selectedId.value = null;
+            selectedSnapshot.value = null;
+        }
     },
     { deep: true }
-);
-
-const availableRowWidth = computed(() => Math.max(0, availableWidth.value - 68));
-const bands = computed(() =>
-    isDesktop.value && availableRowWidth.value > 0
-        ? packBands(localBooks.value, localDecorations.value, availableRowWidth.value)
-        : buildBands(localBooks.value, localDecorations.value)
-);
-const visibleBands = computed(() =>
-    bands.value.filter((band) => band.books.length > 0 || band.decorations.length > 0)
 );
 
 function showNotice(type, text) {
@@ -91,7 +78,6 @@ function moveBook(book, insertion) {
     }
 
     const target = visualDropTarget(band, insertion, localBooks.value, book.id);
-
     const snapshot = localBooks.value;
     localBooks.value = insertBookInBand(localBooks.value, book, target.band, target.position);
 
@@ -123,91 +109,6 @@ function moveBook(book, insertion) {
     );
 }
 
-function moveDecoration(decoration, bandId, anchor) {
-    const band = visibleBands.value.find((item) => item.id === bandId);
-
-    if (!band || !anchor) {
-        return;
-    }
-
-    const anchorBook = band.books.find((book) => book.id === anchor.afterBookId);
-    const shelfId = anchorBook?.shelf_id ?? band.books[0]?.shelf_id ?? decoration.shelf_id;
-
-    if (shelfId == null) {
-        return;
-    }
-
-    const next = localDecorations.value.map((item) => ({ ...item }));
-    const moved = next.find((item) => item.id === decoration.id);
-
-    if (!moved) {
-        return;
-    }
-
-    moved.shelf_id = shelfId;
-    moved.after_book_id = anchor.afterBookId;
-
-    const group = next
-        .filter(
-            (item) =>
-                item.id !== moved.id &&
-                item.shelf_id === shelfId &&
-                (item.after_book_id ?? null) === (anchor.afterBookId ?? null)
-        )
-        .sort((a, b) => a.sort - b.sort || a.id - b.id);
-
-    const index = Math.max(0, Math.min(anchor.sort, group.length));
-
-    group.splice(index, 0, moved);
-    group.forEach((item, position) => {
-        item.sort = position;
-    });
-
-    const snapshot = localDecorations.value;
-    localDecorations.value = next;
-
-    let settled = false;
-
-    router.patch(
-        `/decorations/${decoration.id}`,
-        {
-            shelf_id: shelfId,
-            after_book_id: anchor.afterBookId,
-            sort: anchor.sort,
-        },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                settled = true;
-            },
-            onError: () => {
-                settled = true;
-                localDecorations.value = snapshot;
-                showNotice('error', t('ui.decoration_move_error'));
-            },
-            onFinish: () => {
-                if (settled) {
-                    return;
-                }
-
-                localDecorations.value = snapshot;
-                showNotice('error', t('ui.decoration_move_error'));
-            },
-        }
-    );
-}
-
-function handleDrop(dragged, bandId, payload) {
-    if (dragged.type === 'decoration') {
-        moveDecoration(dragged.item, bandId, payload);
-
-        return;
-    }
-
-    moveBook(dragged.item, payload);
-}
-
 const {
     draggedItem,
     dragMode,
@@ -219,57 +120,263 @@ const {
     onTouchStart,
     onContextMenu,
     onClickCapture,
-} = useLibraryDrag(() => visibleBands.value, handleDrop, { virtual: true });
+} = useLibraryDrag(() => visibleBands.value, (dragged, bandId, payload) => {
+    if (dragged.type === 'book') {
+        moveBook(dragged.item, payload);
+    }
+}, { virtual: true, decorations: false });
 
-function measureBookcase() {
-    if (bookcaseRef.value) {
-        availableWidth.value = bookcaseRef.value.clientWidth;
+function toggleEditMode() {
+    editMode.value = !editMode.value;
+
+    if (!editMode.value) {
+        selectedId.value = null;
+        selectedSnapshot.value = null;
+        cleanupDecorationDrag();
     }
 }
 
-function syncViewport(event) {
-    isDesktop.value = event.matches;
-    measureBookcase();
+function selectDecoration(decoration) {
+    selectedId.value = decoration.id;
+    selectedSnapshot.value = {
+        band: decoration.band ?? 0,
+        x: decoration.x ?? 50,
+        scale: decoration.scale ?? 1,
+    };
 }
 
-onMounted(() => {
-    if (typeof window.matchMedia === 'function') {
-        mediaQuery = window.matchMedia('(min-width: 640px)');
-        isDesktop.value = mediaQuery.matches;
-        mediaQuery.addEventListener?.('change', syncViewport);
+function updateDecoration(decoration, patch) {
+    Object.assign(decoration, patch);
+}
+
+function persistDecoration(decoration, snapshot) {
+    const previous = snapshot ?? {
+        band: decoration.band ?? 0,
+        x: decoration.x ?? 50,
+        scale: decoration.scale ?? 1,
+    };
+
+    router.patch(
+        `/decorations/${decoration.id}`,
+        {
+            band: decoration.band ?? 0,
+            x: decoration.x ?? 50,
+            scale: decoration.scale ?? 1,
+        },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                if (selectedId.value === decoration.id) {
+                    selectedSnapshot.value = {
+                        band: decoration.band ?? 0,
+                        x: decoration.x ?? 50,
+                        scale: decoration.scale ?? 1,
+                    };
+                }
+            },
+            onError: () => {
+                Object.assign(decoration, previous);
+                showNotice('error', t('ui.decoration_move_error'));
+            },
+        }
+    );
+}
+
+function updateSelected(patch) {
+    if (selectedDecoration.value) {
+        updateDecoration(selectedDecoration.value, patch);
     }
+}
 
-    if (typeof ResizeObserver === 'function') {
-        resizeObserver = new ResizeObserver(measureBookcase);
+function saveSelected() {
+    if (selectedDecoration.value) {
+        persistDecoration(selectedDecoration.value, selectedSnapshot.value);
     }
+}
 
-    measureBookcase();
-
-    if (resizeObserver && bookcaseRef.value) {
-        resizeObserver.observe(bookcaseRef.value);
-    }
-});
-
-watch(bookcaseRef, (element) => {
-    if (!resizeObserver) {
-        measureBookcase();
-
+function commitSelected(patch) {
+    if (!selectedDecoration.value) {
         return;
     }
 
-    resizeObserver.disconnect();
+    const decoration = selectedDecoration.value;
+    const snapshot = {
+        band: decoration.band ?? 0,
+        x: decoration.x ?? 50,
+        scale: decoration.scale ?? 1,
+    };
 
-    if (element) {
-        resizeObserver.observe(element);
+    updateDecoration(decoration, patch);
+    persistDecoration(decoration, snapshot);
+}
+
+function changeScale(delta) {
+    if (!selectedDecoration.value) {
+        return;
     }
 
-    measureBookcase();
-});
+    const scale = Math.min(1.6, Math.max(0.6, (selectedDecoration.value.scale ?? 1) + delta));
+    commitSelected({ scale: Number(scale.toFixed(2)) });
+}
+
+function moveSelectedToBand(bandId) {
+    if (!selectedDecoration.value) {
+        return;
+    }
+
+    commitSelected({ band: bandId });
+}
+
+function resetSelected() {
+    commitSelected({ x: 50, scale: 1 });
+}
+
+function removeSelected() {
+    if (!selectedDecoration.value) {
+        return;
+    }
+
+    const id = selectedDecoration.value.id;
+
+    router.delete(`/decorations/${id}`, {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {
+            localDecorations.value = localDecorations.value.filter((decoration) => decoration.id !== id);
+            selectedId.value = null;
+            selectedSnapshot.value = null;
+        },
+    });
+}
+
+function onDecorationPointerDown(decoration, event) {
+    if (!editMode.value) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    selectDecoration(decoration);
+    cleanupDecorationDrag();
+
+    decorationDrag = {
+        id: decoration.id,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        moved: false,
+        origin: {
+            band: decoration.band ?? 0,
+            x: decoration.x ?? 50,
+            scale: decoration.scale ?? 1,
+        },
+    };
+
+    window.addEventListener('pointermove', onDecorationPointerMove, { passive: false });
+    window.addEventListener('pointerup', onDecorationPointerUp);
+    window.addEventListener('pointercancel', onDecorationPointerCancel);
+}
+
+function onDecorationPointerMove(event) {
+    if (!decorationDrag || event.pointerId !== decorationDrag.pointerId) {
+        return;
+    }
+
+    const distance = Math.hypot(
+        event.clientX - decorationDrag.startX,
+        event.clientY - decorationDrag.startY
+    );
+
+    if (!decorationDrag.moved && distance < 4) {
+        return;
+    }
+
+    if (!decorationDrag.moved) {
+        decorationDrag.moved = true;
+        draggingDecorationId.value = decorationDrag.id;
+        document.body.classList.add('decoration-dragging');
+    }
+
+    event.preventDefault();
+
+    const shelf = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-shelf-id]');
+    const interior = shelf?.querySelector('[data-shelf-interior]');
+
+    if (!shelf || !interior) {
+        return;
+    }
+
+    const rect = interior.getBoundingClientRect();
+    const decoration = localDecorations.value.find((item) => item.id === decorationDrag.id);
+
+    if (!decoration) {
+        return;
+    }
+
+    const objectSize = decorationBaseSize(decoration.kind)
+        * (decoration.scale ?? 1)
+        * rect.height;
+    const usableWidth = Math.max(1, rect.width - 24);
+    const halfPercent = (objectSize / 2 / usableWidth) * 100;
+    const x = halfPercent >= 50
+        ? 50
+        : Math.min(100 - halfPercent, Math.max(halfPercent, ((event.clientX - rect.left - 12) / usableWidth) * 100));
+
+    updateDecoration(decoration, {
+        band: Number(shelf.dataset.shelfId),
+        x: Number(x.toFixed(2)),
+    });
+}
+
+function onDecorationPointerUp(event) {
+    if (!decorationDrag || event.pointerId !== decorationDrag.pointerId) {
+        return;
+    }
+
+    const { id, moved, origin } = decorationDrag;
+    cleanupDecorationDrag();
+
+    if (!moved) {
+        return;
+    }
+
+    const decoration = localDecorations.value.find((item) => item.id === id);
+
+    if (decoration) {
+        persistDecoration(decoration, origin);
+    }
+}
+
+function onDecorationPointerCancel(event) {
+    if (!decorationDrag || event.pointerId !== decorationDrag.pointerId) {
+        return;
+    }
+
+    const decoration = localDecorations.value.find((item) => item.id === decorationDrag.id);
+
+    if (decoration) {
+        Object.assign(decoration, decorationDrag.origin);
+    }
+
+    cleanupDecorationDrag();
+}
+
+function cleanupDecorationDrag() {
+    if (decorationDrag) {
+        window.removeEventListener('pointermove', onDecorationPointerMove);
+        window.removeEventListener('pointerup', onDecorationPointerUp);
+        window.removeEventListener('pointercancel', onDecorationPointerCancel);
+    }
+
+    decorationDrag = null;
+    draggingDecorationId.value = null;
+    document.body.classList.remove('decoration-dragging');
+}
 
 onBeforeUnmount(() => {
     window.clearTimeout(noticeTimer);
-    mediaQuery?.removeEventListener?.('change', syncViewport);
-    resizeObserver?.disconnect();
+    cleanupDecorationDrag();
 });
 </script>
 
@@ -279,104 +386,173 @@ onBeforeUnmount(() => {
         <p id="bookcase-drag-hint" class="sr-only">{{ t('ui.drag_hint') }}</p>
 
         <div class="space-y-5">
-            <header>
-                <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.library_kicker') }}</p>
-                <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.library_title') }}</h1>
-                <p class="mt-1 text-sm text-ink-muted">{{ t('ui.library_subtitle') }}</p>
+            <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.28em] text-dorado">{{ t('ui.library_kicker') }}</p>
+                    <h1 class="mt-1 font-serif text-3xl text-heading sm:text-4xl">{{ t('ui.library_title') }}</h1>
+                    <p class="mt-1 text-sm text-ink-muted">{{ t('ui.library_subtitle') }}</p>
+                </div>
+
+                <button
+                    type="button"
+                    data-library-edit-toggle
+                    class="inline-flex items-center gap-2 self-start rounded-pill border px-4 py-2.5 text-sm font-medium transition duration-200 motion-reduce:transition-none sm:self-auto"
+                    :class="
+                        editMode
+                            ? 'border-accent bg-accent text-on-accent shadow-glow-accent'
+                            : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'
+                    "
+                    :aria-pressed="editMode"
+                    @click="toggleEditMode"
+                >
+                    <NavIcon name="decorations" :size="16" />
+                    {{ editMode ? t('ui.library_personalize_done') : t('ui.library_personalize') }}
+                </button>
             </header>
 
-            <section
-                class="relative grid overflow-hidden rounded-boutique border border-dorado/25 bg-gradient-to-br from-accent-soft/60 via-surface to-surface-raised shadow-boutique-soft sm:grid-cols-[1.15fr_0.85fr]">
-                <div class="relative z-10 space-y-2 p-5 sm:p-6">
-                    <p class="text-[11px] uppercase tracking-[0.24em] text-dorado">{{ t('ui.library_banner_kicker') }}</p>
-                    <h2 class="font-serif text-2xl leading-tight text-heading sm:text-3xl">{{ t('ui.library_banner_title') }}</h2>
-                    <p class="max-w-md text-sm text-ink-muted">{{ t('ui.library_banner_description') }}</p>
-                </div>
-                <div class="library-banner-media relative h-36 sm:h-auto sm:min-h-[178px]">
-                    <img src="/biblioteca1.png" alt="" aria-hidden="true"
-                        class="library-banner-image library-banner-image--light absolute inset-0 h-full w-full object-cover">
-                    <img src="/biblioteca2.png" alt="" aria-hidden="true"
-                        class="library-banner-image library-banner-image--dark absolute inset-0 h-full w-full object-cover">
-                </div>
-            </section>
-
-            <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                <article v-for="card in statCards" :key="card.key"
-                    class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl" :class="card.tone">
-                        <NavIcon :name="card.icon" :size="18" />
-                    </span>
-                    <p class="mt-2 font-serif text-3xl text-heading">{{ stats[card.key] }}</p>
-                    <p class="text-xs text-ink-muted">{{ card.label }}</p>
-                </article>
-            </section>
-
             <section class="space-y-3">
-                <div class="rounded-boutique border border-edge/50 bg-surface-raised/40 p-3 shadow-boutique-soft sm:p-4">
-                    <div class="mb-1 flex justify-end px-1">
-                        <span class="text-xs text-ink-muted">{{ collectionLabel }}</span>
-                    </div>
-
-                    <div v-if="localBooks.length === 0" class="shelf-case shelf-case--module">
-                        <div class="shelf-case__books">
-                            <EmptyShelf :message="t('ui.empty_library')" />
-                        </div>
-                        <ShelfBoard />
-                    </div>
-
-                    <div
-                        v-else
-                        ref="bookcaseRef"
-                        class="space-y-4 sm:space-y-5"
-                        aria-describedby="bookcase-drag-hint"
-                        @pointerdown="onPointerDown"
-                        @touchstart="onTouchStart"
-                        @contextmenu="onContextMenu"
-                        @click.capture="onClickCapture"
-                        @dragstart.prevent
-                    >
-                        <BookcaseBand
-                            v-for="band in visibleBands"
-                            :key="band.id"
-                            :band="band"
-                            :season="season"
-                            :drag-active="isDragging"
-                            :drop-target-id="dropTargetId"
-                            :dragging-book-id="draggedItem?.type === 'book' ? draggedItem.item.id : null"
-                            :dragging-decoration-id="draggedItem?.type === 'decoration' ? draggedItem.item.id : null"
-                            :insertion="insertion"
-                        />
-                    </div>
+                <div
+                    class="shelf-case shelf-case--module library-case"
+                    aria-describedby="bookcase-drag-hint"
+                    @pointerdown="onPointerDown"
+                    @touchstart="onTouchStart"
+                    @contextmenu="onContextMenu"
+                    @click.capture="onClickCapture"
+                    @dragstart.prevent
+                >
+                    <BookcaseBand
+                        v-for="band in visibleBands"
+                        :key="band.id"
+                        :band="band"
+                        :edit-mode="editMode"
+                        :selected-decoration-id="selectedId"
+                        :dragging-decoration-id="draggingDecorationId"
+                        :drag-active="isDragging"
+                        :drop-target-id="dropTargetId"
+                        :dragging-book-id="draggedItem?.type === 'book' ? draggedItem.item.id : null"
+                        :insertion="insertion"
+                        @decoration-pointerdown="onDecorationPointerDown"
+                    />
                 </div>
 
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <Link href="/shelves"
-                        class="group flex items-start gap-3 rounded-boutique border border-edge/50 bg-accent-soft/60 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-dorado/40 hover:shadow-boutique motion-reduce:transform-none motion-reduce:transition-none">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface/70 text-accent">
-                            <NavIcon name="shelves" :size="20" />
-                        </span>
-                        <span class="min-w-0">
-                            <span class="block text-sm font-semibold text-ink">{{ t('ui.library_manage_shelves') }}</span>
-                            <span class="mt-0.5 block text-xs text-ink-muted">{{ t('ui.library_manage_shelves_desc') }}</span>
-                            <span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent">
-                                {{ t('ui.library_personalize') }} <NavIcon name="arrow" :size="12" />
-                            </span>
-                        </span>
-                    </Link>
+                <div
+                    v-if="editMode"
+                    class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft sm:p-5"
+                    data-library-edit-panel
+                >
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-dorado">
+                                {{ t('ui.library_personalize_label') }}
+                            </p>
+                            <h2 class="mt-1 font-serif text-xl text-heading">
+                                {{ selectedDecoration ? t(`ui.decoration_${selectedDecoration.kind}`) : t('ui.library_select_decoration') }}
+                            </h2>
+                        </div>
+                        <p v-if="selectedDecoration" class="text-xs text-ink-muted">
+                            {{ t('ui.library_selected_decoration') }}
+                        </p>
+                    </div>
 
-                    <Link href="/decorations"
-                        class="group flex items-start gap-3 rounded-boutique border border-edge/50 bg-tertiary/10 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-dorado/40 hover:shadow-boutique motion-reduce:transform-none motion-reduce:transition-none">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface/70 text-tertiary">
-                            <NavIcon name="decorations" :size="20" />
-                        </span>
-                        <span class="min-w-0">
-                            <span class="block text-sm font-semibold text-ink">{{ t('ui.library_decorations_title') }}</span>
-                            <span class="mt-0.5 block text-xs text-ink-muted">{{ t('ui.library_decorations_desc') }}</span>
-                            <span class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-tertiary">
-                                {{ t('ui.library_personalize') }} <NavIcon name="arrow" :size="12" />
-                            </span>
-                        </span>
-                    </Link>
+                    <template v-if="selectedDecoration">
+                        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                            <label class="block">
+                                <span class="flex items-center justify-between text-xs font-medium text-ink-muted">
+                                    {{ t('ui.library_horizontal_position') }}
+                                    <span>{{ selectedPosition }}%</span>
+                                </span>
+                                <input
+                                    :value="selectedPosition"
+                                    type="range"
+                                    min="2"
+                                    max="98"
+                                    step="1"
+                                    class="mt-2 w-full accent-accent"
+                                    @input="updateSelected({ x: Number($event.target.value) })"
+                                    @change="saveSelected"
+                                >
+                            </label>
+
+                            <label class="block">
+                                <span class="flex items-center justify-between text-xs font-medium text-ink-muted">
+                                    {{ t('ui.library_decoration_size') }}
+                                    <span>{{ selectedScale }}%</span>
+                                </span>
+                                <input
+                                    :value="selectedScale"
+                                    type="range"
+                                    min="60"
+                                    max="160"
+                                    step="5"
+                                    class="mt-2 w-full accent-accent"
+                                    @input="updateSelected({ scale: Number($event.target.value) / 100 })"
+                                    @change="saveSelected"
+                                >
+                            </label>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap items-end gap-3">
+                            <div>
+                                <p class="mb-2 text-xs font-medium text-ink-muted">{{ t('ui.library_location') }}</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <button
+                                        v-for="shelf in shelfOptions"
+                                        :key="shelf.id"
+                                        type="button"
+                                        class="rounded-pill border px-3 py-1.5 text-xs font-medium transition duration-200 motion-reduce:transition-none"
+                                        :class="
+                                            selectedDecoration.band === shelf.id
+                                                ? 'border-accent bg-accent text-on-accent'
+                                                : 'border-edge bg-surface text-ink-muted hover:border-accent hover:text-accent'
+                                        "
+                                        @click="moveSelectedToBand(shelf.id)"
+                                    >
+                                        {{ shelf.label }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="ml-auto flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    class="flex h-9 w-9 items-center justify-center rounded-full border border-edge text-lg text-ink-muted transition duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
+                                    :aria-label="t('ui.library_decrease_size')"
+                                    :title="t('ui.library_decrease_size')"
+                                    @click="changeScale(-0.05)"
+                                >
+                                    −
+                                </button>
+                                <button
+                                    type="button"
+                                    class="flex h-9 w-9 items-center justify-center rounded-full border border-edge text-lg text-ink-muted transition duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
+                                    :aria-label="t('ui.library_increase_size')"
+                                    :title="t('ui.library_increase_size')"
+                                    @click="changeScale(0.05)"
+                                >
+                                    +
+                                </button>
+                                <button
+                                    type="button"
+                                    class="rounded-pill border border-edge px-3.5 py-2 text-xs font-medium text-ink-muted transition duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
+                                    @click="resetSelected"
+                                >
+                                    {{ t('ui.library_reset_position') }}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-pill border border-danger/50 px-3.5 py-2 text-xs font-semibold text-danger transition duration-200 hover:bg-danger/10 motion-reduce:transition-none"
+                                    @click="removeSelected"
+                                >
+                                    <NavIcon name="trash" :size="14" />
+                                    {{ t('ui.decoration_remove_button') }}
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <p v-else class="mt-2 text-sm text-ink-muted">
+                        {{ t('ui.library_select_decoration_help') }}
+                    </p>
                 </div>
             </section>
         </div>
@@ -385,13 +561,6 @@ onBeforeUnmount(() => {
             v-if="draggedItem?.type === 'book'"
             :book="draggedItem.item"
             :mode="dragMode"
-            :x="pointer.x"
-            :y="pointer.y"
-        />
-
-        <DecorationDragGhost
-            v-else-if="draggedItem?.type === 'decoration'"
-            :decoration="draggedItem.item"
             :x="pointer.x"
             :y="pointer.y"
         />

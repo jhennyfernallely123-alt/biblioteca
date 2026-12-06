@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="roses-stem" x1="116" y1="108" x2="143" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7A9A7E"/>
+      <stop offset="1" stop-color="#3F5B45"/>
+    </linearGradient>
+    <radialGradient id="roses-rose" cx="0.38" cy="0.3" r="0.75">
+      <stop stop-color="#FDE2E4"/>
+      <stop offset="0.55" stop-color="#E39AA6"/>
+      <stop offset="1" stop-color="#A8455C"/>
+    </radialGradient>
+    <radialGradient id="roses-rose-deep" cx="0.4" cy="0.3" r="0.8">
+      <stop stop-color="#F4B9C0"/>
+      <stop offset="0.6" stop-color="#C96A82"/>
+      <stop offset="1" stop-color="#7E354A"/>
+    </radialGradient>
+    <linearGradient id="roses-leaf" x1="74" y1="94" x2="176" y2="190" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7C29F"/>
+      <stop offset="1" stop-color="#4E6B50"/>
+    </linearGradient>
+    <linearGradient id="roses-ribbon" x1="100" y1="172" x2="156" y2="218" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D69B"/>
+      <stop offset="1" stop-color="#A98243"/>
+    </linearGradient>
+    <filter id="roses-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="232" rx="52" ry="9" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#roses-shadow)">
+    <path d="M114 128c-4 31 1 62 8 92M128 122c2 35 4 68 2 100M141 126c5 31 4 62-2 92" fill="none" stroke="url(#roses-stem)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M91 152c-18-2-33-14-37-33 20-2 35 8 44 25Z" fill="url(#roses-leaf)"/>
+    <path d="M89 151c-12-7-20-16-24-27 11 4 19 12 25 22Z" fill="#C7D9B8" opacity="0.45"/>
+    <path d="M166 143c19-4 32-18 34-37-20 0-33 12-40 29Z" fill="url(#roses-leaf)"/>
+    <path d="M165 141c13-8 21-18 24-29-11 5-18 14-24 24Z" fill="#C7D9B8" opacity="0.4"/>
+    <path d="M105 192c-15 2-27-4-34-17 15-6 28-2 38 8Z" fill="url(#roses-leaf)"/>
+    <path d="M151 199c16 3 29-3 36-17-16-7-29-3-39 7Z" fill="url(#roses-leaf)"/>
+    <path d="M103 203c-11 7-18 16-19 27 13 0 22-6 28-17Z" fill="url(#roses-leaf)"/>
+    <path d="M151 207c12 7 20 16 22 26-14 1-23-5-30-15Z" fill="url(#roses-leaf)"/>
+    <g>
+      <circle cx="94" cy="87" r="27" fill="url(#roses-rose-deep)"/>
+      <path d="M82 78c3-12 18-17 27-8 8 8 4 22-8 25-12 3-22-5-19-17Z" fill="url(#roses-rose)"/>
+      <path d="M87 84c4-7 13-8 17-2 4 6-1 13-8 13-6 0-11-5-9-11Z" fill="#F9D8DC" opacity="0.7"/>
+      <path d="M90 83c3-4 8-4 10-1 2 4-1 8-6 8-4 0-6-4-4-7Z" fill="#B75A72"/>
+    </g>
+    <g>
+      <circle cx="128" cy="66" r="30" fill="url(#roses-rose)"/>
+      <path d="M113 58c5-14 22-18 32-7 10 11 3 27-10 30-14 2-26-8-22-23Z" fill="url(#roses-rose-deep)"/>
+      <path d="M119 65c5-8 16-8 20-1 4 8-2 15-10 15-7 0-13-6-10-14Z" fill="#F8D9DE" opacity="0.72"/>
+      <path d="M123 64c4-5 10-4 12 0 2 5-2 9-7 9-5 0-7-5-5-9Z" fill="#C05C73"/>
+    </g>
+    <g>
+      <circle cx="162" cy="89" r="26" fill="url(#roses-rose-deep)"/>
+      <path d="M151 81c4-11 18-15 26-6 8 9 2 22-10 24-12 2-21-7-16-18Z" fill="url(#roses-rose)"/>
+      <path d="M156 86c4-7 13-7 17-1 4 6-1 13-8 13-6 0-11-5-9-12Z" fill="#F9D8DC" opacity="0.7"/>
+      <path d="M159 85c3-4 8-3 10 1 2 4-2 7-6 7-4 0-6-4-4-8Z" fill="#B75A72"/>
+    </g>
+    <g>
+      <circle cx="113" cy="112" r="21" fill="url(#roses-rose)"/>
+      <path d="M104 106c3-9 14-12 21-5 6 7 1 17-8 19-9 1-16-6-13-14Z" fill="#E6A4AE"/>
+      <path d="M108 110c3-5 10-5 13 0 3 5-1 10-6 10-5 0-9-4-7-10Z" fill="#FBE3E6" opacity="0.7"/>
+    </g>
+    <g>
+      <circle cx="146" cy="116" r="20" fill="url(#roses-rose-deep)"/>
+      <path d="M138 110c3-8 13-11 19-5 6 6 1 16-7 17-8 2-15-5-12-12Z" fill="url(#roses-rose)"/>
+      <path d="M141 113c3-4 9-4 12 0 3 4-1 9-6 9-4 0-8-4-6-9Z" fill="#FBE3E6" opacity="0.7"/>
+    </g>
+    <path d="M111 193c9-8 21-8 29 0-8 14-21 17-29 0Z" fill="url(#roses-ribbon)"/>
+    <path d="M126 195c-2 9-1 18 2 27M131 196c7 8 11 16 12 26" fill="none" stroke="#A98243" stroke-width="4" stroke-linecap="round"/>
+    <path d="M112 197c8 4 14 8 19 14M145 199c-7 4-13 8-18 13" fill="none" stroke="#F4D69B" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  </g>
+</svg>

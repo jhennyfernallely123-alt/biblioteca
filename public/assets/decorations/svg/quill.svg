@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="quill-ink" x1="58" y1="166" x2="126" y2="226" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8C6A9A"/>
+      <stop offset="0.6" stop-color="#5B4368"/>
+      <stop offset="1" stop-color="#2B2620"/>
+    </linearGradient>
+    <linearGradient id="quill-metal" x1="60" y1="160" x2="136" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8C887"/>
+      <stop offset="1" stop-color="#8A6D3A"/>
+    </linearGradient>
+    <linearGradient id="quill-feather" x1="90" y1="54" x2="204" y2="178" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9EC"/>
+      <stop offset="0.55" stop-color="#F3E4C7"/>
+      <stop offset="1" stop-color="#D8B981"/>
+    </linearGradient>
+    <filter id="quill-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="228" rx="72" ry="10" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#quill-shadow)">
+    <path d="M80 170c-15 18-22 35-18 50 15 6 30 0 46-16l18-19-18-27Z" fill="url(#quill-ink)"/>
+    <ellipse cx="94" cy="207" rx="30" ry="15" fill="#3B3048"/>
+    <ellipse cx="94" cy="204" rx="24" ry="11" fill="#1F1930"/>
+    <ellipse cx="94" cy="201" rx="16" ry="6" fill="#9E61AB" opacity="0.25"/>
+    <path d="M72 176c18-4 34 2 44 15" fill="none" stroke="url(#quill-metal)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M139 183c-13-15-19-30-19-45 0-28 16-52 40-65 21-12 42-10 52 2-9 25-24 47-43 62-14 11-23 24-30 46Z" fill="url(#quill-feather)"/>
+    <path d="M204 79c-26 10-51 30-68 57" fill="none" stroke="#C2A878" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+    <path d="M194 76c-19 10-36 24-51 44M179 82c-14 10-27 23-38 38M162 93c-10 9-19 19-27 31" fill="none" stroke="#D9C39B" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    <path d="M143 186c13-23 24-38 36-50" fill="none" stroke="#8A6D3A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M136 181c-4 3-7 9-7 14" fill="none" stroke="#FFF8EA" stroke-width="5" stroke-linecap="round"/>
+    <path d="M118 119c9 2 18-2 23-10-9-2-18 1-23 10Z" fill="#EDD9B2" opacity="0.7"/>
+    <path d="M164 72c14-2 26-7 34-16-10 0-22 4-34 16Z" fill="#F8E8C8" opacity="0.75"/>
+    <circle cx="75" cy="197" r="3" fill="#E8C887" opacity="0.8"/>
+    <path d="M100 184c5 3 8 7 10 12" fill="none" stroke="#F4D69B" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  </g>
+</svg>

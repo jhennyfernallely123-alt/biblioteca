@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="candle-wax" x1="102" y1="92" x2="158" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF5"/>
+      <stop offset="0.55" stop-color="#F2E3C9"/>
+      <stop offset="1" stop-color="#D8C0A0"/>
+    </linearGradient>
+    <linearGradient id="candle-gold" x1="84" y1="198" x2="176" y2="228" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8C887"/>
+      <stop offset="1" stop-color="#A98243"/>
+    </linearGradient>
+    <linearGradient id="candle-flame" x1="128" y1="52" x2="128" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3B8"/>
+      <stop offset="0.45" stop-color="#F2C768"/>
+      <stop offset="1" stop-color="#D97736"/>
+    </linearGradient>
+    <filter id="candle-glow" x="-140%" y="-140%" width="380%" height="380%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="candle-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="230" rx="56" ry="10" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#candle-shadow)">
+    <path d="M104 94h48v112c0 10-10 16-24 16s-24-6-24-16Z" fill="url(#candle-wax)"/>
+    <path d="M104 94h48v12c-15 7-33 7-48 0Z" fill="#FFFDF8" opacity="0.6"/>
+    <path d="M113 107c0 19-4 23-4 36 0 8 5 11 10 7 5-5 2-11 1-18-1-8 3-13 3-25Z" fill="#EAD8BC" opacity="0.8"/>
+    <path d="M143 108c2 17-1 28 1 40 1 7 7 7 8 0 2-12-2-25-1-40Z" fill="#F8EDD9" opacity="0.75"/>
+    <path d="M128 94V78" stroke="#6B4F3A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M128 82c-12-8-14-22-5-30 3 8 9 12 10 18 2 7-1 10-5 12Z" fill="url(#candle-flame)" filter="url(#candle-glow)"/>
+    <path d="M128 78c-5-4-6-11-2-15 2 4 5 7 5 10 0 3-1 5-3 5Z" fill="#FFF9DD"/>
+    <ellipse cx="128" cy="206" rx="44" ry="12" fill="url(#candle-gold)"/>
+    <ellipse cx="128" cy="203" rx="35" ry="8" fill="#F6DFA9" opacity="0.8"/>
+    <ellipse cx="128" cy="202" rx="28" ry="5" fill="#B08B4E" opacity="0.35"/>
+    <path d="M94 214c14 8 54 8 68 0" fill="none" stroke="#8A6D3A" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    <path d="M111 121c-2 25 0 54 2 77" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.4"/>
+    <path d="M146 128c-1 24 3 46 4 66" fill="none" stroke="#8A6D3A" stroke-width="3" stroke-linecap="round" opacity="0.15"/>
+  </g>
+</svg>

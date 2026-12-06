@@ -91,6 +91,7 @@ describe('CardMachine', () => {
 
         const lever = wrapper.get('.card-machine__lever');
 
+        expect(wrapper.find('.card-machine__scene').exists()).toBe(true);
         expect(lever.attributes('disabled')).toBeDefined();
         expect(lever.classes()).toContain('card-machine__crank--turning');
         expect(wrapper.text()).toContain('Girando');
@@ -99,6 +100,7 @@ describe('CardMachine', () => {
     it('muestra el sobre cuando el resultado es una carta', async () => {
         const wrapper = mountMachine({ result: cardResult });
 
+        expect(wrapper.find('.card-machine__scene').exists()).toBe(true);
         expect(wrapper.get('.card-envelope').exists()).toBe(true);
         expect(wrapper.text()).toContain('Carta nueva');
 
@@ -110,6 +112,7 @@ describe('CardMachine', () => {
     it('muestra el sticker y no emite open', async () => {
         const wrapper = mountMachine({ result: stickerResult });
 
+        expect(wrapper.find('.card-machine__scene').exists()).toBe(true);
         expect(wrapper.find('.library-sticker').exists()).toBe(true);
         expect(wrapper.text()).toContain('Libro abierto');
         expect(wrapper.text()).toContain('¡Sticker nuevo!');

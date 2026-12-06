@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="plant-pot" x1="76" y1="156" x2="182" y2="226" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C97F5B"/>
+      <stop offset="0.55" stop-color="#A9714B"/>
+      <stop offset="1" stop-color="#7E4F34"/>
+    </linearGradient>
+    <linearGradient id="plant-leaf" x1="76" y1="58" x2="172" y2="160" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7C29F"/>
+      <stop offset="0.6" stop-color="#7A9A7E"/>
+      <stop offset="1" stop-color="#4E6B50"/>
+    </linearGradient>
+    <linearGradient id="plant-leaf-light" x1="96" y1="70" x2="164" y2="152" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C7D9B8"/>
+      <stop offset="1" stop-color="#7A9A7E"/>
+    </linearGradient>
+    <filter id="plant-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="229" rx="58" ry="11" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#plant-shadow)">
+    <path d="M91 154h74l-8 58c-2 12-11 18-29 18s-27-6-29-18Z" fill="url(#plant-pot)"/>
+    <path d="M91 154h74l-2 13H93Z" fill="#D99A78" opacity="0.7"/>
+    <ellipse cx="128" cy="154" rx="37" ry="9" fill="#6D452F"/>
+    <ellipse cx="128" cy="154" rx="31" ry="6.5" fill="#8C6042"/>
+    <path d="M126 157c-2-34-21-63-43-78" fill="none" stroke="#556B4F" stroke-width="5" stroke-linecap="round"/>
+    <path d="M128 156c1-42 13-75 34-91" fill="none" stroke="#556B4F" stroke-width="5" stroke-linecap="round"/>
+    <path d="M130 157c-2-28 4-50 17-69" fill="none" stroke="#6B8460" stroke-width="4" stroke-linecap="round"/>
+    <path d="M83 79c-24-9-38-2-44 13 16 12 35 9 51 2Z" fill="url(#plant-leaf)"/>
+    <path d="M84 79c-17-1-30 5-38 15 13 4 25 1 38-8Z" fill="#B8CDA8" opacity="0.45"/>
+    <path d="M66 98c-15-22-6-41 10-48 12 16 10 35 1 50Z" fill="url(#plant-leaf-light)"/>
+    <path d="M77 92c-7-17-4-30 3-38 6 10 6 23 1 37Z" fill="#E4EED7" opacity="0.4"/>
+    <path d="M106 92c-7-31 3-50 20-59 14 18 10 41-3 59Z" fill="url(#plant-leaf-light)"/>
+    <path d="M118 82c-4-19 1-32 8-41 5 12 4 25-1 37Z" fill="#EDF4E6" opacity="0.42"/>
+    <path d="M151 94c-2-27 9-45 27-50 9 18 1 39-14 52Z" fill="url(#plant-leaf)"/>
+    <path d="M164 84c1-14 6-24 13-30 2 11-1 20-7 29Z" fill="#D6E5C8" opacity="0.38"/>
+    <path d="M170 104c18-16 34-14 43-3-12 15-29 17-46 12Z" fill="url(#plant-leaf-light)"/>
+    <path d="M181 104c11-4 20-3 27 1-9 5-18 6-28 3Z" fill="#E5EFD8" opacity="0.4"/>
+    <path d="M114 110c-18-12-34-9-42 2 12 12 27 13 42 6Z" fill="url(#plant-leaf)"/>
+    <path d="M100 111c-11-1-20 2-26 7 8 3 17 2 26-2Z" fill="#C7D9B8" opacity="0.34"/>
+    <path d="M128 61c-8 0-14 6-14 14s6 14 14 14 14-6 14-14-6-14-14-14Z" fill="#E8C887"/>
+    <circle cx="128" cy="75" r="5" fill="#B08B4E"/>
+    <path d="M104 157c3 20 7 45 12 58" fill="none" stroke="#D99A78" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    <path d="M153 159c-2 18-5 36-9 49" fill="none" stroke="#6D452F" stroke-width="4" stroke-linecap="round" opacity="0.22"/>
+  </g>
+</svg>

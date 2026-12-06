@@ -1,0 +1,1250 @@
+[
+  {
+    "name": "arbol de navidad",
+    "slug": "arbol-de-navidad",
+    "file": "/assets/decorations/illustrated/arbol-de-navidad.webp",
+    "source": "/images/arbol de navidad.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "arbol navideño rosa",
+    "slug": "arbol-navideno-rosa",
+    "file": "/assets/decorations/illustrated/arbol-navideno-rosa.webp",
+    "source": "/images/arbol navideño rosa.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "arbol pequeño",
+    "slug": "arbol-pequeno",
+    "file": "/assets/decorations/illustrated/arbol-pequeno.webp",
+    "source": "/images/arbol pequeño.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "bandeja de desayuno",
+    "slug": "bandeja-de-desayuno",
+    "file": "/assets/decorations/illustrated/bandeja-de-desayuno.webp",
+    "source": "/images/bandeja de desayuno.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "baston de caramelo",
+    "slug": "baston-de-caramelo",
+    "file": "/assets/decorations/illustrated/baston-de-caramelo.webp",
+    "source": "/images/baston de caramelo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "bellotas",
+    "slug": "bellotas",
+    "file": "/assets/decorations/illustrated/bellotas.webp",
+    "source": "/images/bellotas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "bonsai",
+    "slug": "bonsai",
+    "file": "/assets/decorations/illustrated/bonsai.webp",
+    "source": "/images/bonsai.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "botella con luces",
+    "slug": "botella-con-luces",
+    "file": "/assets/decorations/illustrated/botella-con-luces.webp",
+    "source": "/images/botella con luces.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "botella con mensaje",
+    "slug": "botella-con-mensaje",
+    "file": "/assets/decorations/illustrated/botella-con-mensaje.webp",
+    "source": "/images/botella con mensaje.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "botella decorativa",
+    "slug": "botella-decorativa",
+    "file": "/assets/decorations/illustrated/botella-decorativa.webp",
+    "source": "/images/botella decorativa.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "brujula",
+    "slug": "brujula",
+    "file": "/assets/decorations/illustrated/brujula.webp",
+    "source": "/images/brujula.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "buho",
+    "slug": "buho",
+    "file": "/assets/decorations/illustrated/buho.webp",
+    "source": "/images/buho.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cacttus",
+    "slug": "cactus",
+    "file": "/assets/decorations/illustrated/cactus.webp",
+    "source": "/images/cacttus.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cafetera",
+    "slug": "cafetera",
+    "file": "/assets/decorations/illustrated/cafetera.webp",
+    "source": "/images/cafetera.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "caj de chocolates",
+    "slug": "caja-de-chocolates",
+    "file": "/assets/decorations/illustrated/caja-de-chocolates.webp",
+    "source": "/images/caj de chocolates.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "caja de correspondencia",
+    "slug": "caja-de-correspondencia",
+    "file": "/assets/decorations/illustrated/caja-de-correspondencia.webp",
+    "source": "/images/caja de correspondencia.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "caja de musica",
+    "slug": "caja-de-musica",
+    "file": "/assets/decorations/illustrated/caja-de-musica.webp",
+    "source": "/images/caja de musica.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "calabaza iluminada",
+    "slug": "calabaza-iluminada",
+    "file": "/assets/decorations/illustrated/calabaza-iluminada.webp",
+    "source": "/images/calabaza iluminada.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "calabaza rosa",
+    "slug": "calabaza-rosa",
+    "file": "/assets/decorations/illustrated/calabaza-rosa.webp",
+    "source": "/images/calabaza rosa.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "caldero pequeño",
+    "slug": "caldero-pequeno",
+    "file": "/assets/decorations/illustrated/caldero-pequeno.webp",
+    "source": "/images/caldero pequeño.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "calendario antiguo",
+    "slug": "calendario-antiguo",
+    "file": "/assets/decorations/illustrated/calendario-antiguo.webp",
+    "source": "/images/calendario antiguo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "calendario de año nuevo",
+    "slug": "calendario-de-ano-nuevo",
+    "file": "/assets/decorations/illustrated/calendario-de-ano-nuevo.webp",
+    "source": "/images/calendario de año nuevo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "carta con sello",
+    "slug": "carta-con-sello",
+    "file": "/assets/decorations/illustrated/carta-con-sello.webp",
+    "source": "/images/carta con sello.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "carta de amor",
+    "slug": "carta-de-amor",
+    "file": "/assets/decorations/illustrated/carta-de-amor.webp",
+    "source": "/images/carta de amor.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "casa encantada",
+    "slug": "casa-encantada",
+    "file": "/assets/decorations/illustrated/casa-encantada.webp",
+    "source": "/images/casa encantada.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cascanueces",
+    "slug": "cascanueces",
+    "file": "/assets/decorations/illustrated/cascanueces.webp",
+    "source": "/images/cascanueces.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "castillo en miniatura",
+    "slug": "castillo-en-miniatura",
+    "file": "/assets/decorations/illustrated/castillo-en-miniatura.webp",
+    "source": "/images/castillo en miniatura.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cesta de flores",
+    "slug": "cesta-de-flores",
+    "file": "/assets/decorations/illustrated/cesta-de-flores.webp",
+    "source": "/images/cesta de flores.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cesta de mimbre",
+    "slug": "cesta-de-mimbre",
+    "file": "/assets/decorations/illustrated/cesta-de-mimbre.webp",
+    "source": "/images/cesta de mimbre.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cesta otoñal",
+    "slug": "cesta-otonal",
+    "file": "/assets/decorations/illustrated/cesta-otonal.webp",
+    "source": "/images/cesta otoñal.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cofre de madera",
+    "slug": "cofre-de-madera",
+    "file": "/assets/decorations/illustrated/cofre-de-madera.webp",
+    "source": "/images/cofre de madera.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cofre magico",
+    "slug": "cofre-magico",
+    "file": "/assets/decorations/illustrated/cofre-magico.webp",
+    "source": "/images/cofre magico.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cofre marino",
+    "slug": "cofre-marino",
+    "file": "/assets/decorations/illustrated/cofre-marino.webp",
+    "source": "/images/cofre marino.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cojin decorativo",
+    "slug": "cojin-decorativo",
+    "file": "/assets/decorations/illustrated/cojin-decorativo.webp",
+    "source": "/images/cojin decorativo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "conchas marinas",
+    "slug": "conchas-marinas",
+    "file": "/assets/decorations/illustrated/conchas-marinas.webp",
+    "source": "/images/conchas marinas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "conejo",
+    "slug": "conejo",
+    "file": "/assets/decorations/illustrated/conejo.webp",
+    "source": "/images/conejo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "corazon de cristal",
+    "slug": "corazon-de-cristal",
+    "file": "/assets/decorations/illustrated/corazon-de-cristal.webp",
+    "source": "/images/corazon de cristal.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "corazones de colores",
+    "slug": "corazones-de-colores",
+    "file": "/assets/decorations/illustrated/corazones-de-colores.webp",
+    "source": "/images/corazones de colores.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "corona floral",
+    "slug": "corona-floral",
+    "file": "/assets/decorations/illustrated/corona-floral.webp",
+    "source": "/images/corona floral.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "corona navideña",
+    "slug": "corona-navidena",
+    "file": "/assets/decorations/illustrated/corona-navidena.webp",
+    "source": "/images/corona navideña.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cristal de amatista",
+    "slug": "cristal-de-amatista",
+    "file": "/assets/decorations/illustrated/cristal-de-amatista.webp",
+    "source": "/images/cristal de amatista.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cristal rosa",
+    "slug": "cristal-rosa",
+    "file": "/assets/decorations/illustrated/cristal-rosa.webp",
+    "source": "/images/cristal rosa.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cristal verde",
+    "slug": "cristal-verde",
+    "file": "/assets/decorations/illustrated/cristal-verde.webp",
+    "source": "/images/cristal verde.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "cuaderno floral",
+    "slug": "cuaderno-floral",
+    "file": "/assets/decorations/illustrated/cuaderno-floral.webp",
+    "source": "/images/cuaderno floral.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "diario antiguo",
+    "slug": "diario-antiguo",
+    "file": "/assets/decorations/illustrated/diario-antiguo.webp",
+    "source": "/images/diario antiguo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "dragon negro",
+    "slug": "dragon-negro",
+    "file": "/assets/decorations/illustrated/dragon-negro.webp",
+    "source": "/images/dragon negro.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "dragon verde",
+    "slug": "dragon-verde",
+    "file": "/assets/decorations/illustrated/dragon-verde.webp",
+    "source": "/images/dragon verde.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "dragon violeta",
+    "slug": "dragon-violeta",
+    "file": "/assets/decorations/illustrated/dragon-violeta.webp",
+    "source": "/images/dragon violeta.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "erizo",
+    "slug": "erizo",
+    "file": "/assets/decorations/illustrated/erizo.webp",
+    "source": "/images/erizo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "esfera de cristal",
+    "slug": "esfera-de-cristal",
+    "file": "/assets/decorations/illustrated/esfera-de-cristal.webp",
+    "source": "/images/esfera de cristal.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "esfera de nieve",
+    "slug": "esfera-de-nieve",
+    "file": "/assets/decorations/illustrated/esfera-de-nieve.webp",
+    "source": "/images/esfera de nieve.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "espada",
+    "slug": "espada",
+    "file": "/assets/decorations/illustrated/espada.webp",
+    "source": "/images/espada.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "estrella de mar",
+    "slug": "estrella-de-mar",
+    "file": "/assets/decorations/illustrated/estrella-de-mar.webp",
+    "source": "/images/estrella de mar.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "estrella de navidad",
+    "slug": "estrella-de-navidad",
+    "file": "/assets/decorations/illustrated/estrella-de-navidad.webp",
+    "source": "/images/estrella de navidad.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "estrella dorada",
+    "slug": "estrella-dorada",
+    "file": "/assets/decorations/illustrated/estrella-dorada.webp",
+    "source": "/images/estrella dorada.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "fantasma adorable",
+    "slug": "fantasma-adorable",
+    "file": "/assets/decorations/illustrated/fantasma-adorable.webp",
+    "source": "/images/fantasma adorable.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "faro de miniatura",
+    "slug": "faro-de-miniatura",
+    "file": "/assets/decorations/illustrated/faro-de-miniatura.webp",
+    "source": "/images/faro de miniatura.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "farol de metal",
+    "slug": "farol-de-metal",
+    "file": "/assets/decorations/illustrated/farol-de-metal.webp",
+    "source": "/images/farol de metal.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "farol navideño",
+    "slug": "farol-navideno",
+    "file": "/assets/decorations/illustrated/farol-navideno.webp",
+    "source": "/images/farol navideño.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "farol",
+    "slug": "farol",
+    "file": "/assets/decorations/illustrated/farol.webp",
+    "source": "/images/farol.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "flores tropicales",
+    "slug": "flores-tropicales",
+    "file": "/assets/decorations/illustrated/flores-tropicales.webp",
+    "source": "/images/flores tropicales.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "frasco de galletas",
+    "slug": "frasco-de-galletas",
+    "file": "/assets/decorations/illustrated/frasco-de-galletas.webp",
+    "source": "/images/frasco de galletas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "fuegos artificiales",
+    "slug": "fuegos-artificiales",
+    "file": "/assets/decorations/illustrated/fuegos-artificiales.webp",
+    "source": "/images/fuegos artificiales.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "gafas de lectura",
+    "slug": "gafas-de-lectura",
+    "file": "/assets/decorations/illustrated/gafas-de-lectura.webp",
+    "source": "/images/gafas de lectura.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "galleta de genjibre",
+    "slug": "galleta-de-jengibre",
+    "file": "/assets/decorations/illustrated/galleta-de-jengibre.webp",
+    "source": "/images/galleta de genjibre.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "gato blanco",
+    "slug": "gato-blanco",
+    "file": "/assets/decorations/illustrated/gato-blanco.webp",
+    "source": "/images/gato blanco.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "gato naranja",
+    "slug": "gato-naranja",
+    "file": "/assets/decorations/illustrated/gato-naranja.webp",
+    "source": "/images/gato naranja.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "gato negro con sombrero",
+    "slug": "gato-negro-con-sombrero",
+    "file": "/assets/decorations/illustrated/gato-negro-con-sombrero.webp",
+    "source": "/images/gato negro con sombrero.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "gato negro",
+    "slug": "gato-negro",
+    "file": "/assets/decorations/illustrated/gato-negro.webp",
+    "source": "/images/gato negro.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "girasol",
+    "slug": "girasol",
+    "file": "/assets/decorations/illustrated/girasol.webp",
+    "source": "/images/girasol.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "girnalda",
+    "slug": "guirnalda",
+    "file": "/assets/decorations/illustrated/guirnalda.webp",
+    "source": "/images/girnalda.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "globo festivo",
+    "slug": "globo-festivo",
+    "file": "/assets/decorations/illustrated/globo-festivo.webp",
+    "source": "/images/globo festivo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "globo terraqueo",
+    "slug": "globo-terraqueo",
+    "file": "/assets/decorations/illustrated/globo-terraqueo.webp",
+    "source": "/images/globo terraqueo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "grimario encantado",
+    "slug": "grimario-encantado",
+    "file": "/assets/decorations/illustrated/grimario-encantado.webp",
+    "source": "/images/grimario encantado.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "helecho",
+    "slug": "helecho",
+    "file": "/assets/decorations/illustrated/helecho.webp",
+    "source": "/images/helecho.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "hojas secas",
+    "slug": "hojas-secas",
+    "file": "/assets/decorations/illustrated/hojas-secas.webp",
+    "source": "/images/hojas secas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "hongo encantado",
+    "slug": "hongo-encantado",
+    "file": "/assets/decorations/illustrated/hongo-encantado.webp",
+    "source": "/images/hongo encantado.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "hongos otoñales",
+    "slug": "hongos-otonales",
+    "file": "/assets/decorations/illustrated/hongos-otonales.webp",
+    "source": "/images/hongos otoñales.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "hortensias",
+    "slug": "hortensias",
+    "file": "/assets/decorations/illustrated/hortensias.webp",
+    "source": "/images/hortensias.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "jadin en miniatura",
+    "slug": "jardin-en-miniatura",
+    "file": "/assets/decorations/illustrated/jardin-en-miniatura.webp",
+    "source": "/images/jadin en miniatura.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "jarron primaveral",
+    "slug": "jarron-primaveral",
+    "file": "/assets/decorations/illustrated/jarron-primaveral.webp",
+    "source": "/images/jarron primaveral.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "jarron",
+    "slug": "jarron",
+    "file": "/assets/decorations/illustrated/jarron.webp",
+    "source": "/images/jarron.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "lampara de cristal",
+    "slug": "lampara-de-cristal",
+    "file": "/assets/decorations/illustrated/lampara-de-cristal.webp",
+    "source": "/images/lampara de cristal.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "lampara de escritorio",
+    "slug": "lampara-de-escritorio",
+    "file": "/assets/decorations/illustrated/lampara-de-escritorio.webp",
+    "source": "/images/lampara de escritorio.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "lampara lunar",
+    "slug": "lampara-lunar",
+    "file": "/assets/decorations/illustrated/lampara-lunar.webp",
+    "source": "/images/lampara lunar.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "lampara vintage",
+    "slug": "lampara-vintage",
+    "file": "/assets/decorations/illustrated/lampara-vintage.webp",
+    "source": "/images/lampara vintage.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "lampara",
+    "slug": "lampara",
+    "file": "/assets/decorations/illustrated/lampara.webp",
+    "source": "/images/lampara.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "lavanda",
+    "slug": "lavanda",
+    "file": "/assets/decorations/illustrated/lavanda.webp",
+    "source": "/images/lavanda.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "libro abierto",
+    "slug": "libro-abierto",
+    "file": "/assets/decorations/illustrated/libro-abierto.webp",
+    "source": "/images/libro abierto.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "libro con flor",
+    "slug": "libro-con-flor",
+    "file": "/assets/decorations/illustrated/libro-con-flor.webp",
+    "source": "/images/libro con flor.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "libro encantado",
+    "slug": "libro-encantado",
+    "file": "/assets/decorations/illustrated/libro-encantado.webp",
+    "source": "/images/libro encantado.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "limonada",
+    "slug": "limonada",
+    "file": "/assets/decorations/illustrated/limonada.webp",
+    "source": "/images/limonada.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "llave antigua",
+    "slug": "llave-antigua",
+    "file": "/assets/decorations/illustrated/llave-antigua.webp",
+    "source": "/images/llave antigua.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "luna creciente",
+    "slug": "luna-creciente",
+    "file": "/assets/decorations/illustrated/luna-creciente.webp",
+    "source": "/images/luna creciente.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "maquina de escribir",
+    "slug": "maquina-de-escribir",
+    "file": "/assets/decorations/illustrated/maquina-de-escribir.webp",
+    "source": "/images/maquina de escribir.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "margaritas",
+    "slug": "margaritas",
+    "file": "/assets/decorations/illustrated/margaritas.webp",
+    "source": "/images/margaritas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "mariposa decorativa",
+    "slug": "mariposa-decorativa",
+    "file": "/assets/decorations/illustrated/mariposa-decorativa.webp",
+    "source": "/images/mariposa decorativa.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "mariposas",
+    "slug": "mariposas",
+    "file": "/assets/decorations/illustrated/mariposas.webp",
+    "source": "/images/mariposas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "murcielago",
+    "slug": "murcielago",
+    "file": "/assets/decorations/illustrated/murcielago.webp",
+    "source": "/images/murcielago.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "muñeco de nieve",
+    "slug": "muneco-de-nieve",
+    "file": "/assets/decorations/illustrated/muneco-de-nieve.webp",
+    "source": "/images/muñeco de nieve.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "nido de pajaros",
+    "slug": "nido-de-pajaros",
+    "file": "/assets/decorations/illustrated/nido-de-pajaros.webp",
+    "source": "/images/nido de pajaros.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "orquidea",
+    "slug": "orquidea",
+    "file": "/assets/decorations/illustrated/orquidea.webp",
+    "source": "/images/orquidea.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "oso decorativo",
+    "slug": "oso-decorativo",
+    "file": "/assets/decorations/illustrated/oso-decorativo.webp",
+    "source": "/images/oso decorativo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pajaro sobre rama",
+    "slug": "pajaro-sobre-rama",
+    "file": "/assets/decorations/illustrated/pajaro-sobre-rama.webp",
+    "source": "/images/pajaro sobre rama.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pequeña calabaza",
+    "slug": "pequena-calabaza",
+    "file": "/assets/decorations/illustrated/pequena-calabaza.webp",
+    "source": "/images/pequeña calabaza.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pequeña manta",
+    "slug": "pequena-manta",
+    "file": "/assets/decorations/illustrated/pequena-manta.webp",
+    "source": "/images/pequeña manta.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pergamino",
+    "slug": "pergamino",
+    "file": "/assets/decorations/illustrated/pergamino.webp",
+    "source": "/images/pergamino.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pila de libros antiguos",
+    "slug": "pila-de-libros-antiguos",
+    "file": "/assets/decorations/illustrated/pila-de-libros-antiguos.webp",
+    "source": "/images/pila de libros antiguos.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pila de libros especiales",
+    "slug": "pila-de-libros-especiales",
+    "file": "/assets/decorations/illustrated/pila-de-libros-especiales.webp",
+    "source": "/images/pila de libros especiales.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "planta colgante",
+    "slug": "planta-colgante",
+    "file": "/assets/decorations/illustrated/planta-colgante.webp",
+    "source": "/images/planta colgante.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "planta",
+    "slug": "planta",
+    "file": "/assets/decorations/illustrated/planta.webp",
+    "source": "/images/planta.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "plato con patel",
+    "slug": "plato-con-pastel",
+    "file": "/assets/decorations/illustrated/plato-con-pastel.webp",
+    "source": "/images/plato con patel.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pluma",
+    "slug": "pluma",
+    "file": "/assets/decorations/illustrated/pluma.webp",
+    "source": "/images/pluma.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pocion de amor",
+    "slug": "pocion-de-amor",
+    "file": "/assets/decorations/illustrated/pocion-de-amor.webp",
+    "source": "/images/pocion de amor.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pocion de estrellas",
+    "slug": "pocion-de-estrellas",
+    "file": "/assets/decorations/illustrated/pocion-de-estrellas.webp",
+    "source": "/images/pocion de estrellas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pocion de sueños",
+    "slug": "pocion-de-suenos",
+    "file": "/assets/decorations/illustrated/pocion-de-suenos.webp",
+    "source": "/images/pocion de sueños.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "posion misteriosa",
+    "slug": "pocion-misteriosa",
+    "file": "/assets/decorations/illustrated/pocion-misteriosa.webp",
+    "source": "/images/posion misteriosa.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "pulseras de amistad",
+    "slug": "pulseras-de-amistad",
+    "file": "/assets/decorations/illustrated/pulseras-de-amistad.webp",
+    "source": "/images/pulseras de amistad.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "ramo de flores secas",
+    "slug": "ramo-de-flores-secas",
+    "file": "/assets/decorations/illustrated/ramo-de-flores-secas.webp",
+    "source": "/images/ramo de flores secas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "ramo de hojas otoñal",
+    "slug": "ramo-de-hojas-otonal",
+    "file": "/assets/decorations/illustrated/ramo-de-hojas-otonal.webp",
+    "source": "/images/ramo de hojas otoñal.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "ramo de rosas rojas",
+    "slug": "ramo-de-rosas-rojas",
+    "file": "/assets/decorations/illustrated/ramo-de-rosas-rojas.webp",
+    "source": "/images/ramo de rosas rojas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "regalos con lazos",
+    "slug": "regalos-con-lazos",
+    "file": "/assets/decorations/illustrated/regalos-con-lazos.webp",
+    "source": "/images/regalos con lazos.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "regalos navidad",
+    "slug": "regalos-navidad",
+    "file": "/assets/decorations/illustrated/regalos-navidad.webp",
+    "source": "/images/regalos navidad.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "regdera vintage",
+    "slug": "regadera-vintage",
+    "file": "/assets/decorations/illustrated/regadera-vintage.webp",
+    "source": "/images/regdera vintage.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "reloj antiguo",
+    "slug": "reloj-antiguo",
+    "file": "/assets/decorations/illustrated/reloj-antiguo.webp",
+    "source": "/images/reloj antiguo.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "reloj de arena",
+    "slug": "reloj-de-arena",
+    "file": "/assets/decorations/illustrated/reloj-de-arena.webp",
+    "source": "/images/reloj de arena.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "reloj de media noche",
+    "slug": "reloj-de-media-noche",
+    "file": "/assets/decorations/illustrated/reloj-de-media-noche.webp",
+    "source": "/images/reloj de media noche.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "reno",
+    "slug": "reno",
+    "file": "/assets/decorations/illustrated/reno.webp",
+    "source": "/images/reno.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "rosas",
+    "slug": "rosas",
+    "file": "/assets/decorations/illustrated/rosas.webp",
+    "source": "/images/rosas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "sello",
+    "slug": "sello",
+    "file": "/assets/decorations/illustrated/sello.webp",
+    "source": "/images/sello.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "set de te",
+    "slug": "set-de-te",
+    "file": "/assets/decorations/illustrated/set-de-te.webp",
+    "source": "/images/set de te.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "sombrero de bruja",
+    "slug": "sombrero-de-bruja",
+    "file": "/assets/decorations/illustrated/sombrero-de-bruja.webp",
+    "source": "/images/sombrero de bruja.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "sombrero de verano",
+    "slug": "sombrero-de-verano",
+    "file": "/assets/decorations/illustrated/sombrero-de-verano.webp",
+    "source": "/images/sombrero de verano.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "suculentas",
+    "slug": "suculentas",
+    "file": "/assets/decorations/illustrated/suculentas.webp",
+    "source": "/images/suculentas.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "sujetalibros",
+    "slug": "sujetalibros",
+    "file": "/assets/decorations/illustrated/sujetalibros.webp",
+    "source": "/images/sujetalibros.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "taza de bebida caliente",
+    "slug": "taza-de-bebida-caliente",
+    "file": "/assets/decorations/illustrated/taza-de-bebida-caliente.webp",
+    "source": "/images/taza de bebida caliente.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "taza de cafe",
+    "slug": "taza-de-cafe",
+    "file": "/assets/decorations/illustrated/taza-de-cafe.webp",
+    "source": "/images/taza de cafe.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "taza de ceramica floral",
+    "slug": "taza-de-ceramica-floral",
+    "file": "/assets/decorations/illustrated/taza-de-ceramica-floral.webp",
+    "source": "/images/taza de ceramica floral.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "taza de chocolate caliente",
+    "slug": "taza-de-chocolate-caliente",
+    "file": "/assets/decorations/illustrated/taza-de-chocolate-caliente.webp",
+    "source": "/images/taza de chocolate caliente.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "taza de corazones",
+    "slug": "taza-de-corazones",
+    "file": "/assets/decorations/illustrated/taza-de-corazones.webp",
+    "source": "/images/taza de corazones.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "taza de masmelos",
+    "slug": "taza-de-masmelos",
+    "file": "/assets/decorations/illustrated/taza-de-masmelos.webp",
+    "source": "/images/taza de masmelos.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "taza",
+    "slug": "taza",
+    "file": "/assets/decorations/illustrated/taza.webp",
+    "source": "/images/taza.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "tazas de amistad",
+    "slug": "tazas-de-amistad",
+    "file": "/assets/decorations/illustrated/tazas-de-amistad.webp",
+    "source": "/images/tazas de amistad.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "terrario",
+    "slug": "terrario",
+    "file": "/assets/decorations/illustrated/terrario.webp",
+    "source": "/images/terrario.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "tetera antigua",
+    "slug": "tetera-antigua",
+    "file": "/assets/decorations/illustrated/tetera-antigua.webp",
+    "source": "/images/tetera antigua.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "tintero",
+    "slug": "tintero",
+    "file": "/assets/decorations/illustrated/tintero.webp",
+    "source": "/images/tintero.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "tren",
+    "slug": "tren",
+    "file": "/assets/decorations/illustrated/tren.webp",
+    "source": "/images/tren.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "tulipanes",
+    "slug": "tulipanes",
+    "file": "/assets/decorations/illustrated/tulipanes.webp",
+    "source": "/images/tulipanes.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "vela aromatica",
+    "slug": "vela-aromatica",
+    "file": "/assets/decorations/illustrated/vela-aromatica.webp",
+    "source": "/images/vela aromatica.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "vela clasica",
+    "slug": "vela-clasica",
+    "file": "/assets/decorations/illustrated/vela-clasica.webp",
+    "source": "/images/vela clasica.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "vela de octubre",
+    "slug": "vela-de-octubre",
+    "file": "/assets/decorations/illustrated/vela-de-octubre.webp",
+    "source": "/images/vela de octubre.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "vela dentro de un franco",
+    "slug": "vela-dentro-de-un-frasco",
+    "file": "/assets/decorations/illustrated/vela-dentro-de-un-frasco.webp",
+    "source": "/images/vela dentro de un franco.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "vela floral",
+    "slug": "vela-floral",
+    "file": "/assets/decorations/illustrated/vela-floral.webp",
+    "source": "/images/vela floral.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "vela romantica",
+    "slug": "vela-romantica",
+    "file": "/assets/decorations/illustrated/vela-romantica.webp",
+    "source": "/images/vela romantica.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "vela",
+    "slug": "vela",
+    "file": "/assets/decorations/illustrated/vela.webp",
+    "source": "/images/vela.png",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "name": "zorro",
+    "slug": "zorro",
+    "file": "/assets/decorations/illustrated/zorro.webp",
+    "source": "/images/zorro.png",
+    "width": 512,
+    "height": 512
+  }
+]

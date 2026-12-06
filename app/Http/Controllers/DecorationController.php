@@ -16,6 +16,7 @@ class DecorationController extends Controller
     {
         return Inertia::render('Decorations/Index', [
             'decorations' => $request->user()->decorations()->with('shelf:id,name')->get(),
+            'isMaster' => $request->user()->isMaster(),
         ]);
     }
 
@@ -26,23 +27,43 @@ class DecorationController extends Controller
             'color' => ['required', Rule::in(Decoration::COLORS)],
         ]);
 
-        $shelf = $request->user()->shelves()
-            ->orderBy('position')
-            ->orderBy('id')
-            ->firstOrFail();
-
-        $lastBook = $shelf->books()
-            ->reorder()
+        $lastBook = $request->user()->books()
+            ->library()
+            ->orderByDesc('band')
+            ->orderByDesc('band_position')
             ->orderByDesc('position')
-            ->orderByDesc('title')
+            ->orderByDesc('id')
             ->first();
+
+        $shelf = $lastBook
+            ? $request->user()->shelves()->findOrFail($lastBook->shelf_id)
+            : $request->user()->shelves()->orderBy('position')->orderBy('id')->firstOrFail();
+
+        $band = (int) ($lastBook?->band ?? 0);
+        $usedX = $request->user()->decorations()
+            ->where('band', $band)
+            ->pluck('x')
+            ->map(fn ($value) => (float) $value);
+
+        $x = 82;
+
+        foreach ([82, 70, 58, 46, 34, 22] as $candidate) {
+            if (! $usedX->contains(fn (float $value) => abs($value - $candidate) < 8)) {
+                $x = $candidate;
+                break;
+            }
+        }
 
         $request->user()->decorations()->create([
             'shelf_id' => $shelf->id,
             'kind' => $data['kind'],
             'color' => $data['color'],
             'after_book_id' => $lastBook?->id,
-            'sort' => $shelf->decorations()->where('after_book_id', $lastBook?->id)->count(),
+            'sort' => $request->user()->decorations()->where('band', $band)->count(),
+            'band' => $band,
+            'x' => $x,
+            'scale' => 1,
+            'z_index' => (int) ($request->user()->decorations()->max('z_index') ?? 0) + 1,
         ]);
 
         return back()->with('success', __('ui.decoration_added', [
@@ -56,12 +77,24 @@ class DecorationController extends Controller
         $this->authorize('update', $decoration);
 
         $data = $request->validate([
-            'shelf_id' => ['required', 'integer'],
-            'after_book_id' => ['nullable', 'integer'],
-            'sort' => ['nullable', 'integer', 'min:0'],
+            'shelf_id' => ['sometimes', 'integer'],
+            'after_book_id' => ['sometimes', 'nullable', 'integer'],
+            'sort' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'band' => ['sometimes', 'integer', 'min:0'],
+            'x' => ['sometimes', 'numeric', 'between:0,100'],
+            'scale' => ['sometimes', 'numeric', 'between:0.5,2.5'],
+            'z_index' => ['sometimes', 'integer', 'min:0'],
         ]);
 
-        $shelf = $request->user()->shelves()->findOrFail($data['shelf_id']);
+        $position = array_intersect_key($data, array_flip(['band', 'x', 'scale', 'z_index']));
+
+        if ($position !== []) {
+            $decoration->update($position);
+
+            return back()->with('success', __('ui.decoration_position_saved'));
+        }
+
+        $shelf = $request->user()->shelves()->findOrFail($data['shelf_id'] ?? $decoration->shelf_id);
         $afterBookId = $data['after_book_id'] ?? null;
 
         if ($afterBookId !== null) {

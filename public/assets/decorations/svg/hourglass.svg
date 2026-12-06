@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="hour-glass" x1="93" y1="70" x2="163" y2="196" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF8" stop-opacity="0.85"/><stop offset="0.5" stop-color="#EBDCC5" stop-opacity="0.45"/><stop offset="1" stop-color="#C2A878" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="hour-wood" x1="82" y1="48" x2="174" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8C887"/><stop offset="0.5" stop-color="#B08B4E"/><stop offset="1" stop-color="#6B4F3A"/>
+    </linearGradient>
+    <linearGradient id="hour-sand" x1="104" y1="108" x2="152" y2="184" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D69B"/><stop offset="1" stop-color="#C2A878"/>
+    </linearGradient>
+    <filter id="hour-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="226" rx="52" ry="9" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#hour-shadow)">
+    <path d="M93 58h70v18h-70ZM93 180h70v18h-70Z" fill="url(#hour-wood)"/>
+    <path d="M103 76c0 26 16 42 25 52 9-10 25-26 25-52Z" fill="url(#hour-glass)" stroke="#C2A878" stroke-width="2"/>
+    <path d="M103 180c0-26 16-42 25-52 9 10 25 26 25 52Z" fill="url(#hour-glass)" stroke="#C2A878" stroke-width="2"/>
+    <path d="M110 112c8 6 28 6 36 0l-7-18h-22Z" fill="url(#hour-sand)" opacity="0.9"/>
+    <path d="M128 118v38" stroke="#E8C887" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M108 172c10-9 30-9 40 0-7 11-33 11-40 0Z" fill="url(#hour-sand)" opacity="0.85"/>
+    <path d="M110 84c4 9 10 17 18 25M146 84c-4 9-10 17-18 25" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+    <path d="M98 50h60M98 206h60" stroke="#F4D69B" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <path d="M90 67h76M90 189h76" stroke="#5C432B" stroke-width="2" opacity="0.3"/>
+  </g>
+</svg>

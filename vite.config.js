@@ -21,5 +21,10 @@ export default defineConfig({
     ],
     optimizeDeps: {
         exclude: ['@zxing/browser'],
+        include: [
+            'three',
+            'three/addons/geometries/RoundedBoxGeometry.js',
+            'three/addons/environments/RoomEnvironment.js',
+        ],
     },
 });

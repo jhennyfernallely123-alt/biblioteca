@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="cage-metal" x1="82" y1="62" x2="176" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D69B"/><stop offset="0.5" stop-color="#B08B4E"/><stop offset="1" stop-color="#5C432B"/>
+    </linearGradient>
+    <linearGradient id="cage-glass" x1="94" y1="100" x2="162" y2="178" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF7DF" stop-opacity="0.26"/><stop offset="1" stop-color="#C2A878" stop-opacity="0.08"/>
+    </linearGradient>
+    <filter id="cage-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="229" rx="48" ry="9" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#cage-shadow)">
+    <path d="M128 36c-27 0-49 21-49 48v106h98V84c0-27-22-48-49-48Z" fill="url(#cage-glass)" stroke="url(#cage-metal)" stroke-width="5"/>
+    <path d="M128 38c-15 0-27 9-27 23h54c0-14-12-23-27-23Z" fill="url(#cage-metal)"/>
+    <circle cx="128" cy="32" r="9" fill="none" stroke="url(#cage-metal)" stroke-width="4"/>
+    <path d="M79 84h98M79 190h98" stroke="url(#cage-metal)" stroke-width="5"/>
+    <path d="M96 84v106M112 84v106M128 84v106M144 84v106M160 84v106" stroke="url(#cage-metal)" stroke-width="3.5"/>
+    <path d="M76 92h104M76 182h104" stroke="#5C432B" stroke-width="2" opacity="0.4"/>
+    <path d="M108 108c0 16 9 23 20 23s20-7 20-23" fill="none" stroke="#C2A878" stroke-width="2.5"/>
+    <path d="M128 131v22M112 153h32" stroke="#C2A878" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M94 190l12-28h20l-12 28Z" fill="#E8C887" opacity="0.35"/>
+    <path d="M82 194h92l-8 16H90Z" fill="url(#cage-metal)"/>
+    <path d="M88 204h80" stroke="#F4D69B" stroke-width="2" opacity="0.65"/>
+    <path d="M108 60c11 4 29 4 40 0" fill="none" stroke="#F4D69B" stroke-width="2" opacity="0.6"/>
+  </g>
+</svg>

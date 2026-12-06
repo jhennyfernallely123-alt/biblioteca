@@ -19,6 +19,10 @@ class DecorationFactory extends Factory
             'color' => fake()->randomElement(Decoration::COLORS),
             'after_book_id' => null,
             'sort' => 0,
+            'band' => 0,
+            'x' => fake()->numberBetween(15, 85),
+            'scale' => 1,
+            'z_index' => 1,
         ];
     }
 }

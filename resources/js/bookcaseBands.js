@@ -44,36 +44,21 @@ export function buildBands(books = [], decorations = []) {
     });
 
     const ordered = [...decorations].sort((a, b) => {
-        const bandA = a.after_book_id ? bandOfBook.get(a.after_book_id)?.id ?? Infinity : 0;
-        const bandB = b.after_book_id ? bandOfBook.get(b.after_book_id)?.id ?? Infinity : 0;
+        const bandA = Number.isFinite(a.band)
+            ? a.band
+            : (a.after_book_id ? bandOfBook.get(a.after_book_id)?.id ?? 0 : 0);
+        const bandB = Number.isFinite(b.band)
+            ? b.band
+            : (b.after_book_id ? bandOfBook.get(b.after_book_id)?.id ?? 0 : 0);
 
-        return bandA - bandB || (a.sort ?? 0) - (b.sort ?? 0) || a.id - b.id;
+        return bandA - bandB || (a.x ?? 0) - (b.x ?? 0) || (a.sort ?? 0) - (b.sort ?? 0) || a.id - b.id;
     });
 
     for (const decoration of ordered) {
-        const anchorBand = decoration.after_book_id
-            ? bandOfBook.get(decoration.after_book_id)
-            : bands[0];
-        const start = anchorBand
-            ? Math.max(0, bands.findIndex((band) => band.id === anchorBand.id))
-            : bands.length - 1;
-        let target = null;
-
-        for (let index = start; index < bands.length; index += 1) {
-            if (bands[index].decorations.length < DECORATIONS_PER_BAND) {
-                target = bands[index];
-                break;
-            }
-        }
-
-        if (!target) {
-            target = {
-                id: (bands[bands.length - 1]?.id ?? -1) + 1,
-                books: [],
-                decorations: [],
-            };
-            bands.push(target);
-        }
+        const requestedBand = Number.isFinite(decoration.band)
+            ? decoration.band
+            : (decoration.after_book_id ? bandOfBook.get(decoration.after_book_id)?.id ?? 0 : 0);
+        const target = bands.find((band) => band.id === requestedBand) ?? bands[0];
 
         target.decorations.push(decoration);
     }

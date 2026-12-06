@@ -32,11 +32,21 @@ describe('buildBands', () => {
         expect(bands[1].decorations.map((item) => item.id)).toEqual([9]);
     });
 
-    it('reparte las decoraciones sobrantes en bandas siguientes', () => {
+    it('no crea bandas nuevas para las decoraciones sobrantes', () => {
         const bands = buildBands([book(1, 0)], [decoration(9, 1), decoration(10, 1)]);
 
-        expect(bands[0].decorations.map((item) => item.id)).toEqual([9]);
-        expect(bands[1].decorations.map((item) => item.id)).toEqual([10]);
+        expect(bands).toHaveLength(1);
+        expect(bands[0].decorations.map((item) => item.id)).toEqual([9, 10]);
+    });
+
+    it('respeta la banda guardada de cada decoración', () => {
+        const bands = buildBands(
+            [book(1, 0), book(2, 1)],
+            [{ id: 9, band: 1, x: 40 }, { id: 10, band: 0, x: 70 }]
+        );
+
+        expect(bands[0].decorations.map((item) => item.id)).toEqual([10]);
+        expect(bands[1].decorations.map((item) => item.id)).toEqual([9]);
     });
 
     it('crea una banda vacía cuando no hay libros', () => {

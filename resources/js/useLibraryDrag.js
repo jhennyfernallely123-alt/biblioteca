@@ -10,6 +10,7 @@ const CLICK_SUPPRESSION_MS = 450;
 
 export function useLibraryDrag(getShelves, onDrop, options = {}) {
     const allowBooks = options.books !== false;
+    const allowDecorations = options.decorations !== false;
     const virtualTargets = options.virtual === true;
     const draggedItem = ref(null);
     const dragMode = ref('covers');
@@ -75,7 +76,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
 
         const { type, id } = identifyDragElement(element);
 
-        if (!allowBooks && type === 'book') {
+        if ((!allowBooks && type === 'book') || (!allowDecorations && type === 'decoration')) {
             return;
         }
 
@@ -151,7 +152,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
 
         const { type, id } = identifyDragElement(element);
 
-        if (!allowBooks && type === 'book') {
+        if ((!allowBooks && type === 'book') || (!allowDecorations && type === 'decoration')) {
             return;
         }
 

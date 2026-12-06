@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="key-gold" x1="54" y1="64" x2="202" y2="204" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF1C8"/><stop offset="0.35" stop-color="#E8C887"/><stop offset="0.72" stop-color="#B08B4E"/><stop offset="1" stop-color="#6B4F3A"/>
+    </linearGradient>
+    <filter id="key-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="230" rx="64" ry="9" fill="#6B4F3A" opacity="0.13"/>
+  <g filter="url(#key-shadow)" transform="rotate(-17 128 128)">
+    <circle cx="75" cy="128" r="39" fill="none" stroke="url(#key-gold)" stroke-width="12"/>
+    <circle cx="75" cy="128" r="24" fill="none" stroke="#F4D69B" stroke-width="3" opacity="0.7"/>
+    <path d="M75 96c11 4 20 13 24 24M75 160c-11-4-20-13-24-24" fill="none" stroke="#FFF2CC" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+    <path d="M112 128h82" stroke="url(#key-gold)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M171 128v24h-13v-24M192 128v32h-13v-32" fill="url(#key-gold)"/>
+    <path d="M113 119h74M113 137h58" stroke="#FFF2CC" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+    <circle cx="75" cy="128" r="9" fill="#8A6D3A"/>
+    <path d="M56 99c4-9 12-16 22-19" fill="none" stroke="#FFF7DD" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  </g>
+</svg>

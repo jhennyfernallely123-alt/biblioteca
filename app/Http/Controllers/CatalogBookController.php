@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateCatalogBookRequest;
 use App\Models\CatalogBook;
 use App\Services\BookPlacementService;
 use App\Services\CoverService;
+use App\Services\Isbn;
 use App\Services\ShelfDisplayService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,9 +28,39 @@ class CatalogBookController extends Controller
     {
         $this->authorize('manage', CatalogBook::class);
 
-        $paginator = CatalogBook::query()
+        $search = trim((string) $request->query('search', ''));
+        $cover = (string) $request->query('cover', 'all');
+
+        if (! in_array($cover, ['all', 'with', 'without'], true)) {
+            $cover = 'all';
+        }
+
+        $query = CatalogBook::query();
+
+        if ($search !== '') {
+            $like = '%'.$this->escapeLike($search).'%';
+
+            $query->where(function ($builder) use ($like, $search) {
+                $builder->where('title', 'like', $like)
+                    ->orWhere('author', 'like', $like)
+                    ->orWhere('isbn', 'like', $like);
+
+                if (Isbn::isValid($search)) {
+                    $builder->orWhere('isbn', Isbn::normalize($search));
+                }
+            });
+        }
+
+        if ($cover === 'with') {
+            $query->whereNotNull('cover_path');
+        } elseif ($cover === 'without') {
+            $query->whereNull('cover_path');
+        }
+
+        $paginator = $query
             ->orderBy('title')
-            ->paginate(5);
+            ->paginate(12)
+            ->withQueryString();
 
         $books = $paginator->through(fn (CatalogBook $book) => [
             'id' => $book->id,
@@ -43,8 +74,21 @@ class CatalogBookController extends Controller
                 : null,
         ]);
 
+        $total = CatalogBook::count();
+        $withCover = CatalogBook::whereNotNull('cover_path')->count();
+
         return Inertia::render('Catalog/Index', [
             'books' => $books,
+            'stats' => [
+                'total' => $total,
+                'with_cover' => $withCover,
+                'without_cover' => $total - $withCover,
+            ],
+            'filters' => [
+                'search' => $search,
+                'cover' => $cover,
+            ],
+            'canManage' => (bool) $request->user()?->can('manage', CatalogBook::class),
         ]);
     }
 
@@ -204,5 +248,10 @@ class CatalogBookController extends Controller
             $request->user()->shelves()->whereKey($shelfId)->exists(),
             403
         );
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return addcslashes($value, '%_\\');
     }
 }

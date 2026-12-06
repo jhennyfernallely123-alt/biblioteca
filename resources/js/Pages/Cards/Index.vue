@@ -109,7 +109,7 @@ function openResult() {
             <Link href="/books/create" class="text-accent underline">{{ t('ui.add_book') }}</Link>
         </p>
 
-        <div class="mx-auto w-full max-w-md">
+        <div class="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-md flex-col justify-center py-2 md:min-h-[calc(100dvh-3rem)] md:py-0">
             <CardMachine
                 :offers="offers"
                 :drawing="drawing"

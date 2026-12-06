@@ -76,7 +76,7 @@ it('no permite activar is_master desde el perfil', function () {
     expect($user->fresh()->isMaster())->toBeFalse();
 });
 
-it('lista las fichas del catálogo', function () {
+it('lista las fichas del catálogo con sus indicadores', function () {
     CatalogBook::factory()->create(['title' => 'Visible']);
 
     $this->actingAs(User::factory()->master()->create())
@@ -85,7 +85,68 @@ it('lista las fichas del catálogo', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Catalog/Index')
             ->has('books.data', 1)
-            ->where('books.data.0.title', 'Visible'));
+            ->where('books.data.0.title', 'Visible')
+            ->where('stats.total', 1)
+            ->where('stats.with_cover', 0)
+            ->where('stats.without_cover', 1)
+            ->where('filters.search', '')
+            ->where('filters.cover', 'all')
+            ->where('canManage', true));
+});
+
+it('busca fichas por título, autora o isbn', function () {
+    CatalogBook::factory()->create([
+        'title' => 'El Aleph',
+        'author' => 'Jorge Luis Borges',
+        'isbn' => '9788420633114',
+    ]);
+    CatalogBook::factory()->create([
+        'title' => 'Rayuela',
+        'author' => 'Julio Cortázar',
+        'isbn' => '9788437604947',
+    ]);
+
+    $master = User::factory()->master()->create();
+
+    $this->actingAs($master)
+        ->get(route('catalog.index', ['search' => 'borges']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('books.data', 1)
+            ->where('books.data.0.title', 'El Aleph')
+            ->where('filters.search', 'borges'));
+
+    $this->actingAs($master)
+        ->get(route('catalog.index', ['search' => '978-84-376-0494-7']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('books.data', 1)
+            ->where('books.data.0.title', 'Rayuela'));
+});
+
+it('filtra por estado de portada y conserva los totales globales', function () {
+    CatalogBook::factory()->create([
+        'title' => 'Con portada',
+        'cover_path' => 'covers/con-portada.jpg',
+    ]);
+    CatalogBook::factory()->create(['title' => 'Sin portada']);
+    CatalogBook::factory()->create(['title' => 'Otra sin portada']);
+
+    $master = User::factory()->master()->create();
+
+    $this->actingAs($master)
+        ->get(route('catalog.index', ['cover' => 'without']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('books.data', 2)
+            ->where('filters.cover', 'without')
+            ->where('stats.total', 3)
+            ->where('stats.with_cover', 1)
+            ->where('stats.without_cover', 2));
+
+    $this->actingAs($master)
+        ->get(route('catalog.index', ['cover' => 'with']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('books.data', 1)
+            ->where('books.data.0.title', 'Con portada')
+            ->where('filters.cover', 'with'));
 });
 
 it('muestra las estanterías en el formulario de alta', function () {

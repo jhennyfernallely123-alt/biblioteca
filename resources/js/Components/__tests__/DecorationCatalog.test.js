@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { activeSeasonsFor } from '../../decorationSeasons';
 
 const mocks = vi.hoisted(() => ({
     post: vi.fn(),
@@ -17,9 +18,15 @@ describe('DecorationCatalog', () => {
     beforeEach(() => {
         mocks.post.mockClear();
         mocks.delete.mockClear();
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-02-20T12:00:00Z'));
     });
 
-    it('muestra la barra de categorías y los veinticuatro objetos en «Todos»', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('muestra la barra de categorías y los objetos permanentes en «Todos»', () => {
         const wrapper = mount(DecorationCatalog, { props: { decorations: [] } });
 
         const filters = wrapper.findAll('[data-category-filter]');
@@ -34,7 +41,15 @@ describe('DecorationCatalog', () => {
         ]);
         expect(filters[0].attributes('aria-pressed')).toBe('true');
         expect(wrapper.findAll('[data-category-filter] svg')).toHaveLength(6);
-        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(24);
+        expect(filters.map((item) => item.text())).toEqual([
+            'Todos',
+            'Mesa y té',
+            'Flores y plantas',
+            'Luz y velas',
+            'Curiosidades',
+            'Mascotas y recuerdos',
+        ]);
+        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(22);
     });
 
     it('muestra el nombre de forma horizontal y legible', () => {
@@ -63,7 +78,7 @@ describe('DecorationCatalog', () => {
 
         await wrapper.find('[data-category-filter="all"]').trigger('click');
 
-        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(24);
+        expect(wrapper.findAll('[data-decoration-card]')).toHaveLength(22);
     });
 
     it('muestra el catálogo y añade con el color por defecto', async () => {
@@ -76,19 +91,52 @@ describe('DecorationCatalog', () => {
         expect(mocks.post).toHaveBeenCalledWith(
             '/decorations',
             { kind: 'cup', color: 'cream' },
-            { preserveScroll: true }
+            expect.objectContaining({ preserveScroll: true })
         );
     });
 
-    it('muestra los nueve tipos nuevos', () => {
+    it('conserva los tipos permanentes visibles', () => {
         const wrapper = mount(DecorationCatalog, { props: { decorations: [] } });
 
         for (const kind of [
             'vase', 'lantern', 'clock', 'magnifying_glass', 'key',
-            'globe', 'typewriter', 'open_book', 'owl',
+            'globe', 'typewriter', 'owl',
         ]) {
             expect(wrapper.find(`[data-decoration-card="${kind}"]`).exists()).toBe(true);
         }
+
+        expect(wrapper.find('[data-decoration-card="photo_frame"]').exists()).toBe(false);
+        expect(wrapper.find('[data-decoration-card="open_book"]').exists()).toBe(false);
+    });
+
+    it('muestra todas las temporadas al master y mueve libro abierto a Día del Libro', () => {
+        const wrapper = mount(DecorationCatalog, {
+            props: { decorations: [], isMaster: true },
+        });
+
+        const seasons = wrapper.findAll('[data-decoration-season]');
+
+        expect(seasons).toHaveLength(9);
+        expect(
+            wrapper
+                .find('[data-decoration-season="book_day"]')
+                .find('[data-decoration-card="open_book"]')
+                .exists()
+        ).toBe(true);
+    });
+
+    it('limita las temporadas a las activas para una cuenta normal', () => {
+        const wrapper = mount(DecorationCatalog, {
+            props: { decorations: [], isMaster: false },
+        });
+
+        expect(wrapper.findAll('[data-decoration-season]')).toHaveLength(0);
+    });
+
+    it('calcula las temporadas activas con la zona horaria de Bogotá', () => {
+        const bookDay = activeSeasonsFor(new Date('2026-04-25T18:00:00Z'));
+
+        expect(bookDay.map((season) => season.key)).toEqual(['spring', 'book_day']);
     });
 
     it('no muestra controles de color', () => {

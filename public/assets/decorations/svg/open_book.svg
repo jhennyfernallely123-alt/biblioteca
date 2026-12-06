@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="book-cover" x1="58" y1="152" x2="198" y2="218" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#556B4F"/><stop offset="1" stop-color="#2F4A3C"/>
+    </linearGradient>
+    <linearGradient id="book-page" x1="62" y1="104" x2="194" y2="184" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF6"/><stop offset="0.6" stop-color="#F5E9D7"/><stop offset="1" stop-color="#D9C3A6"/>
+    </linearGradient>
+    <linearGradient id="book-gold" x1="108" y1="96" x2="148" y2="188" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D69B"/><stop offset="1" stop-color="#B08B4E"/>
+    </linearGradient>
+    <filter id="book-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="225" rx="75" ry="10" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#book-shadow)">
+    <path d="M128 96c-22-16-50-20-76-12v92c26-8 54-4 76 12Z" fill="url(#book-page)"/>
+    <path d="M128 96c22-16 50-20 76-12v92c-26-8-54-4-76 12Z" fill="url(#book-page)"/>
+    <path d="M128 98v90" stroke="#C2A878" stroke-width="3"/>
+    <path d="M82 108c13-3 27 0 34 7M82 124c13-3 27 0 34 7M82 140c13-3 27 0 34 7M82 156c10-2 20-1 27 3" fill="none" stroke="#C2A878" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+    <path d="M174 108c-13-3-27 0-34 7M174 124c-13-3-27 0-34 7M174 140c-13-3-27 0-34 7M174 156c-10-2-20-1-27 3" fill="none" stroke="#C2A878" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+    <path d="M52 88c24-9 55-7 76 10 21-17 52-19 76-10v12c-24-8-55-5-76 12-21-17-52-20-76-12Z" fill="url(#book-cover)"/>
+    <path d="M128 100 117 204h22Z" fill="url(#book-gold)" opacity="0.9"/>
+    <path d="M119 160c7-3 13-3 18 0" fill="none" stroke="#FFF2CC" stroke-width="2" stroke-linecap="round"/>
+    <path d="M64 96c17-4 35-1 49 8M192 96c-17-4-35-1-49 8" fill="none" stroke="#F4D69B" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M58 174c19-5 40-2 54 8M198 174c-19-5-40-2-54 8" fill="none" stroke="#5C432B" stroke-width="2" opacity="0.25"/>
+  </g>
+</svg>

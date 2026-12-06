@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="vase-body" x1="92" y1="66" x2="172" y2="222" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DDE8DA"/>
+      <stop offset="0.55" stop-color="#AFC4A9"/>
+      <stop offset="1" stop-color="#6E8B70"/>
+    </linearGradient>
+    <linearGradient id="vase-neck" x1="105" y1="58" x2="152" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C7D9BF"/>
+      <stop offset="1" stop-color="#8FA98B"/>
+    </linearGradient>
+    <linearGradient id="vase-gold" x1="98" y1="108" x2="166" y2="182" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8C887"/>
+      <stop offset="1" stop-color="#C2A878"/>
+    </linearGradient>
+    <filter id="vase-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2B2620" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <ellipse cx="128" cy="230" rx="56" ry="10" fill="#6B4F3A" opacity="0.14"/>
+  <g filter="url(#vase-shadow)">
+    <path d="M108 58h40l-4 32c26 16 40 44 40 78 0 31-23 54-56 54s-56-23-56-54c0-34 14-62 40-78Z" fill="url(#vase-body)"/>
+    <path d="M108 58h40l-2 18h-36Z" fill="url(#vase-neck)"/>
+    <ellipse cx="128" cy="58" rx="21" ry="6" fill="#6E8B70"/>
+    <ellipse cx="128" cy="58" rx="15" ry="3.5" fill="#3F5B45" opacity="0.5"/>
+    <path d="M95 126c18-19 49-20 68 0" fill="none" stroke="#E8C887" stroke-width="3" opacity="0.7"/>
+    <path d="M89 142c25-9 54-7 78 5" fill="none" stroke="#C2A878" stroke-width="2" opacity="0.6"/>
+    <path d="M110 154c10-13 28-14 38-2 9 12-1 28-17 29-15 2-28-12-21-27Z" fill="#F1E4CF" opacity="0.88"/>
+    <path d="M121 153c7-4 15 2 13 10-2 7-12 9-16 2-2-5-1-9 3-12Z" fill="#9E61AB" opacity="0.65"/>
+    <path d="M108 177c9-7 20-6 27 2-8 7-18 7-27-2Z" fill="#7A9A7E" opacity="0.7"/>
+    <path d="M140 183c7-6 17-5 22 2-6 6-14 6-22-2Z" fill="#7A9A7E" opacity="0.5"/>
+    <path d="M88 178c12-8 24-7 34 3" fill="none" stroke="url(#vase-gold)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M148 78c4 20 2 36-6 52" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+    <path d="M107 112c-8 22-11 45-8 65" fill="none" stroke="#3F5B45" stroke-width="4" stroke-linecap="round" opacity="0.15"/>
+    <path d="M156 132c8 24 8 48-2 70" fill="none" stroke="#F2F7EE" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    <path d="M91 210c21 13 52 14 74 0" fill="none" stroke="#4E6B50" stroke-width="3" opacity="0.35"/>
+  </g>
+</svg>
