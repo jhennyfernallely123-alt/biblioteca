@@ -58,6 +58,7 @@ Route::middleware(['auth', 'nickname'])->group(function () {
     Route::post('/books', [BookController::class, 'store'])->name('books.store');
     Route::patch('/books/reorder', [BookController::class, 'reorder'])->name('books.reorder');
     Route::patch('/bookcase/move', [BookcaseController::class, 'move'])->name('bookcase.move');
+    Route::patch('/bookcase/sequence', [BookcaseController::class, 'reorder'])->name('bookcase.sequence');
     Route::patch('/books/{book}', [BookController::class, 'update'])->name('books.update');
     Route::patch('/books/{book}/move', [BookController::class, 'move'])->name('books.move');
     Route::patch('/books/{book}/view-mode', [BookController::class, 'viewMode'])->name('books.view-mode');
@@ -94,6 +95,7 @@ Route::middleware(['auth', 'nickname'])->group(function () {
     Route::get('/decorations', [DecorationController::class, 'index'])->name('decorations.index');
     Route::post('/decorations', [DecorationController::class, 'store'])->name('decorations.store');
     Route::patch('/decorations/{decoration}', [DecorationController::class, 'update'])->name('decorations.update');
+    Route::patch('/decorations/{decoration}/unplace', [DecorationController::class, 'unplace'])->name('decorations.unplace');
     Route::delete('/decorations', [DecorationController::class, 'clear'])->name('decorations.clear');
     Route::delete('/decorations/{decoration}', [DecorationController::class, 'destroy'])->name('decorations.destroy');
 

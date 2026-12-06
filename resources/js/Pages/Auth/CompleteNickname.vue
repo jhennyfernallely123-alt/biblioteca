@@ -1,10 +1,14 @@
 <script setup>
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
+import AuthButton from '@/Components/Auth/AuthButton.vue';
+import AuthField from '@/Components/Auth/AuthField.vue';
+import AuthForm from '@/Components/Auth/AuthForm.vue';
+import AuthHeading from '@/Components/Auth/AuthHeading.vue';
+import AuthLogout from '@/Components/Auth/AuthLogout.vue';
+import LoginLayout from '@/Layouts/LoginLayout.vue';
+import { useI18n } from '@/i18n';
+
+const { t } = useI18n();
 
 const form = useForm({
     nickname: '',
@@ -13,60 +17,45 @@ const form = useForm({
 const submit = () => {
     form.post('/complete-profile');
 };
-
-const logout = () => {
-    router.post('/logout');
-};
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Elige tu apodo" />
+    <LoginLayout>
+        <Head :title="t('ui.auth_nickname_title')" />
 
-        <div class="mb-6">
-            <h1 class="font-serif text-2xl text-accent">Elige tu apodo</h1>
-            <p class="mt-1 text-sm text-ink-muted">
-                Así te saludaremos cuando entres a tu biblioteca.
-            </p>
-        </div>
+        <AuthHeading
+            :title="t('ui.auth_nickname_title')"
+            :subtitle="t('ui.auth_nickname_subtitle')"
+            :description="t('ui.auth_nickname_description')"
+        />
 
-        <form @submit.prevent="submit" class="space-y-4">
-            <div>
-                <InputLabel for="nickname" value="Apodo" />
+        <AuthForm @submit="submit">
+            <AuthField
+                id="nickname"
+                v-model="form.nickname"
+                :label="t('ui.auth_nickname')"
+                :placeholder="t('ui.auth_nickname_placeholder')"
+                :help="t('ui.auth_nickname_help')"
+                icon="user"
+                autocomplete="nickname"
+                autofocus
+                :maxlength="50"
+                :error="form.errors.nickname"
+            />
 
-                <TextInput
-                    id="nickname"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.nickname"
-                    required
-                    autofocus
-                    maxlength="50"
-                    autocomplete="nickname"
-                />
-
-                <p class="mt-1 text-xs text-ink-muted">
-                    Puedes cambiarlo más tarde en Ajustes → Perfil.
-                </p>
-
-                <InputError class="mt-2" :message="form.errors.nickname" />
-            </div>
-
-            <PrimaryButton
-                class="w-full justify-center"
-                :class="{ 'opacity-50': form.processing }"
-                :disabled="form.processing"
+            <AuthButton
+                :label="t('ui.auth_nickname_submit')"
+                :processing-label="t('ui.auth_nickname_processing')"
+                :processing="form.processing"
             >
-                Continuar
-            </PrimaryButton>
+                <template #icon>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </template>
+            </AuthButton>
+        </AuthForm>
 
-            <button
-                type="button"
-                class="block w-full text-center text-sm text-secondary underline hover:text-accent focus:outline-none focus:ring-2 focus:ring-secondary"
-                @click="logout"
-            >
-                Salir
-            </button>
-        </form>
-    </GuestLayout>
+        <AuthLogout :label="t('ui.auth_logout')" />
+    </LoginLayout>
 </template>

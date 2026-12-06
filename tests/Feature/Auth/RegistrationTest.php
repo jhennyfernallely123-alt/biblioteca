@@ -16,7 +16,7 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_successful_registration_redirects_to_login_without_authenticating(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
@@ -26,8 +26,10 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('login', absolute: false))
+            ->assertSessionHas('status', __('ui.auth_registration_success'));
+
+        $this->assertGuest();
     }
 
     public function test_nickname_is_required_to_register(): void

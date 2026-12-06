@@ -13,6 +13,7 @@ export const DECORATION_ASSET_MAP = {
     buho: '/assets/decorations/illustrated/buho.webp',
     cactus: '/assets/decorations/illustrated/cactus.webp',
     cafetera: '/assets/decorations/illustrated/cafetera.webp',
+    candelabro_antiguo: '/assets/decorations/illustrated/candelabro-antiguo.webp',
     caja_de_chocolates: '/assets/decorations/illustrated/caja-de-chocolates.webp',
     caja_de_correspondencia: '/assets/decorations/illustrated/caja-de-correspondencia.webp',
     caja_de_musica: '/assets/decorations/illustrated/caja-de-musica.webp',

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
@@ -11,14 +11,25 @@ import TextInput from '@/Components/TextInput.vue';
 import LoginLayout from '@/Layouts/LoginLayout.vue';
 import { useI18n } from '@/i18n';
 
-defineProps({
+const props = defineProps({
     canResetPassword: { type: Boolean },
     status: { type: String },
 });
 
 const { t } = useI18n();
 const page = usePage();
-const loginProviders = computed(() => ({ google: Boolean(page.props.socialProviders?.google), facebook: false }));
+const loginProviders = computed(() => ({ google: Boolean(page.props.socialProviders?.google) }));
+const resetRequestStatus = 'password-reset-link-sent';
+const showRecoveryNotice = ref(props.status === resetRequestStatus);
+const statusMessage = computed(() => props.status && props.status !== resetRequestStatus ? props.status : '');
+
+watch(() => props.status, (status) => {
+    showRecoveryNotice.value = status === resetRequestStatus;
+});
+
+const dismissRecoveryNotice = () => {
+    showRecoveryNotice.value = false;
+};
 
 const form = useForm({
     email: '',
@@ -34,87 +45,112 @@ const submit = () => {
 </script>
 
 <template>
-    <LoginLayout>
+    <LoginLayout :notification="showRecoveryNotice">
         <Head :title="t('ui.login_title')" />
 
-        <header class="login-heading">
-            <div class="login-heading__ornament" aria-hidden="true">
-                <span />
-                <svg viewBox="0 0 48 36" fill="none">
-                    <path d="M24 30C17 24 10 23 3 25V6c9-2 16 0 21 6 5-6 12-8 21-6v19c-7-2-14-1-21 5Zm0-18v18M6 9c7-1 12 1 15 5m21-5c-7-1-12 1-15 5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                </svg>
-                <span />
-            </div>
-            <h1>{{ t('ui.login_title') }}</h1>
-            <p>{{ t('ui.login_subtitle') }}</p>
-        </header>
-
-        <div v-if="status" class="login-status" role="status">{{ status }}</div>
-
-        <form class="login-form" @submit.prevent="submit">
-            <div class="login-field">
-                <InputLabel for="email" :value="t('ui.login_email')" />
-                <div class="login-field__control">
-                    <svg class="login-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="m3.5 6 8.5 7 8.5-7" />
+        <div class="login-content" :class="{ 'login-content--notice': showRecoveryNotice }">
+            <header class="login-heading">
+                <div class="login-heading__ornament" aria-hidden="true">
+                    <span />
+                    <svg viewBox="0 0 48 36" fill="none">
+                        <path d="M24 30C17 24 10 23 3 25V6c9-2 16 0 21 6 5-6 12-8 21-6v19c-7-2-14-1-21 5Zm0-18v18M6 9c7-1 12 1 15 5m21-5c-7-1-12 1-15 5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
                     </svg>
-                    <TextInput
-                        id="email"
-                        v-model="form.email"
-                        type="email"
-                        class="login-field__input"
-                        :placeholder="t('ui.login_email_placeholder')"
-                        :aria-invalid="Boolean(form.errors.email)"
-                        autocomplete="username"
-                        required
-                        autofocus
-                    />
+                    <span />
                 </div>
-                <InputError class="login-field__error" :message="form.errors.email" />
-            </div>
+                <h1>{{ t('ui.login_title') }}</h1>
+                <p>{{ t('ui.login_subtitle') }}</p>
+            </header>
 
-            <div class="login-field">
-                <InputLabel for="password" :value="t('ui.login_password')" />
-                <div class="login-field__control">
-                    <svg class="login-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <rect x="4" y="10" width="16" height="11" rx="2" /><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" />
+            <Transition name="login-notice">
+                <div v-if="showRecoveryNotice" class="login-status login-status--recovery" role="status" aria-live="polite">
+                    <svg class="login-status__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m8 12 2.5 2.5L16.5 9" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                    <PasswordInput
-                        id="password"
-                        v-model="form.password"
-                        class="login-field__password"
-                        :placeholder="t('ui.login_password_placeholder')"
-                        :aria-invalid="Boolean(form.errors.password)"
-                        required
-                        autocomplete="current-password"
-                    />
+                    <div class="login-status__copy">
+                        <strong>{{ t('ui.auth_reset_request_title') }}</strong>
+                        <p>{{ t('ui.auth_reset_request_message') }}</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="login-status__dismiss"
+                        :aria-label="t('ui.auth_notification_dismiss')"
+                        @click="dismissRecoveryNotice"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18" stroke-linecap="round" />
+                        </svg>
+                    </button>
                 </div>
-                <InputError class="login-field__error" :message="form.errors.password" />
-            </div>
+            </Transition>
 
-            <div class="login-options">
-                <label class="login-options__remember">
-                    <Checkbox v-model:checked="form.remember" name="remember" />
-                    <span>{{ t('ui.login_remember') }}</span>
-                </label>
-                <Link v-if="canResetPassword" href="/forgot-password">{{ t('ui.login_forgot_password') }}</Link>
-            </div>
+            <div v-if="statusMessage" class="login-status" role="status">{{ statusMessage }}</div>
 
-            <PrimaryButton type="submit" class="login-submit" :disabled="form.processing" :aria-busy="form.processing">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M12 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7m-1-4 4-4-4-4m4 4H3" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                {{ form.processing ? t('ui.login_processing') : t('ui.login_enter') }}
-            </PrimaryButton>
-        </form>
+            <form class="login-form" @submit.prevent="submit">
+                <div class="login-field">
+                    <InputLabel for="email" :value="t('ui.login_email')" />
+                    <div class="login-field__control">
+                        <svg class="login-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="m3.5 6 8.5 7 8.5-7" />
+                        </svg>
+                        <TextInput
+                            id="email"
+                            v-model="form.email"
+                            type="email"
+                            class="login-field__input"
+                            :placeholder="t('ui.login_email_placeholder')"
+                            :aria-invalid="Boolean(form.errors.email)"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        />
+                    </div>
+                    <InputError class="login-field__error" :message="form.errors.email" />
+                </div>
 
-        <div class="login-separator"><span />{{ t('ui.login_continue_with') }}<span /></div>
-        <SocialLoginButtons class="login-social" :providers="loginProviders" variant="bookjhestic" />
+                <div class="login-field">
+                    <InputLabel for="password" :value="t('ui.login_password')" />
+                    <div class="login-field__control">
+                        <svg class="login-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <rect x="4" y="10" width="16" height="11" rx="2" /><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" />
+                        </svg>
+                        <PasswordInput
+                            id="password"
+                            v-model="form.password"
+                            class="login-field__password"
+                            :placeholder="t('ui.login_password_placeholder')"
+                            :aria-invalid="Boolean(form.errors.password)"
+                            required
+                            autocomplete="current-password"
+                        />
+                    </div>
+                    <InputError class="login-field__error" :message="form.errors.password" />
+                </div>
 
-        <p class="login-register">
-            {{ t('ui.login_no_account') }}
-            <Link href="/register">{{ t('ui.login_create_account') }}</Link>
-        </p>
+                <div class="login-options">
+                    <label class="login-options__remember">
+                        <Checkbox v-model:checked="form.remember" name="remember" />
+                        <span>{{ t('ui.login_remember') }}</span>
+                    </label>
+                    <Link v-if="canResetPassword" href="/forgot-password">{{ t('ui.login_forgot_password') }}</Link>
+                </div>
+
+                <PrimaryButton type="submit" class="login-submit" :disabled="form.processing" :aria-busy="form.processing">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M12 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7m-1-4 4-4-4-4m4 4H3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    {{ form.processing ? t('ui.login_processing') : t('ui.login_enter') }}
+                </PrimaryButton>
+            </form>
+
+            <div class="login-separator"><span />{{ t('ui.login_continue_with') }}<span /></div>
+            <SocialLoginButtons class="login-social" :providers="loginProviders" variant="bookjhestic" />
+
+            <p class="login-register">
+                {{ t('ui.login_no_account') }}
+                <Link href="/register">{{ t('ui.login_create_account') }}</Link>
+            </p>
+        </div>
     </LoginLayout>
 </template>
 
@@ -208,5 +244,71 @@ const submit = () => {
     .login-separator { margin: .8rem 0 .65rem; }
     .login-register { margin-top: .8rem; padding-top: .8rem; }
 }
-@media (prefers-reduced-motion: reduce) { .login-submit, .login-field__control :deep(input) { transition: none; } }
+.login-status--recovery {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 32px;
+    align-items: start;
+    gap: .55rem;
+    margin-bottom: .8rem;
+    padding: .65rem .75rem;
+    border: 1px solid color-mix(in srgb, var(--color-login-gold) 72%, var(--color-bosque));
+    border-radius: 12px;
+    background: linear-gradient(115deg,
+        color-mix(in srgb, var(--color-bosque) 52%, var(--color-login-deep)),
+        color-mix(in srgb, var(--color-bosque) 32%, var(--color-login-night)));
+    color: var(--color-login-text);
+    box-shadow: inset 0 0 20px color-mix(in srgb, var(--color-bosque) 20%, transparent);
+}
+.login-status__icon { width: 21px; height: 21px; margin-top: .1rem; color: var(--color-login-gold-light); }
+.login-status__copy { min-width: 0; }
+.login-status__copy strong { display: block; color: var(--color-login-gold-light); font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.15; }
+.login-status__copy p { margin-top: .2rem; color: var(--color-login-text); font-size: .85rem; line-height: 1.35; }
+.login-status__dismiss {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--color-login-gold) 58%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-login-night) 45%, transparent);
+    color: var(--color-login-gold-light);
+    cursor: pointer;
+}
+.login-status__dismiss svg { width: 16px; height: 16px; }
+.login-status__dismiss:hover { background: color-mix(in srgb, var(--color-login-gold) 16%, transparent); color: var(--color-login-text); }
+.login-status__dismiss:focus-visible { outline: 2px solid var(--color-login-gold-light); outline-offset: 2px; }
+.login-notice-enter-active, .login-notice-leave-active { transition: opacity .22s ease, transform .22s ease; }
+.login-notice-enter-from, .login-notice-leave-to { opacity: 0; transform: translateY(-6px); }
+
+@media (min-width: 901px) {
+    .login-content--notice .login-heading { margin-bottom: .6rem; }
+    .login-content--notice .login-heading__ornament { gap: .75rem; }
+    .login-content--notice .login-heading__ornament svg { width: 34px; height: 28px; }
+    .login-content--notice .login-heading h1 { margin-top: .4rem; font-size: 2.2rem; }
+    .login-content--notice .login-heading p { margin-top: .2rem; font-size: 1.05rem; }
+    .login-content--notice .login-status--recovery { margin-bottom: .6rem; padding-block: .5rem; }
+    .login-content--notice .login-form { gap: .65rem; }
+    .login-content--notice .login-field :deep(label) { margin-bottom: .25rem; font-size: 1.05rem; }
+    .login-content--notice .login-field__control :deep(input) { min-height: 42px; padding-block: .4rem; }
+    .login-content--notice .login-options { font-size: 1rem; }
+    .login-content--notice .login-options__remember { min-height: 36px; }
+    .login-content--notice .login-submit { min-height: 42px; font-size: 1.15rem; }
+    .login-content--notice .login-separator { margin: .55rem 0 .35rem; }
+    .login-content--notice .login-social :deep(a),
+    .login-content--notice .login-social :deep(button) { min-height: 38px; font-size: .95rem; }
+    .login-content--notice .login-register { margin-top: .45rem; padding-top: .45rem; font-size: .95rem; }
+}
+
+@media (min-width: 901px) and (max-height: 740px) {
+    .login-content--notice .login-form { gap: .55rem; }
+    .login-content--notice .login-field__control :deep(input) { min-height: 40px; padding-block: .3rem; }
+    .login-content--notice .login-separator { margin: .4rem 0 .25rem; }
+    .login-content--notice .login-register { margin-top: .35rem; padding-top: .35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-notice-enter-active, .login-notice-leave-active { transition: none; }
+    .login-submit, .login-field__control :deep(input) { transition: none; }
+}
 </style>

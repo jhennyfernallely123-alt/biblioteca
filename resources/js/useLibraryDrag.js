@@ -1,5 +1,4 @@
 import { onBeforeUnmount, ref } from 'vue';
-import { resolveDecorationAnchor } from '@/shelfItems';
 
 const LONG_PRESS_MS = 320;
 const TOUCH_TOLERANCE = 8;
@@ -13,6 +12,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
     const allowDecorations = options.decorations !== false;
     const virtualTargets = options.virtual === true;
     const draggedItem = ref(null);
+    const dragSize = ref({ width: 0, height: 0 });
     const dragMode = ref('covers');
     const pointer = ref({ x: 0, y: 0 });
     const isDragging = ref(false);
@@ -46,8 +46,31 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
         return null;
     }
 
+    function canDrag() {
+        return typeof options.enabled === 'function' ? options.enabled() : options.enabled !== false;
+    }
+
+    function mixedKey(type, id) {
+        return `${type === 'book' ? 'b' : 'd'}${id}`;
+    }
+
     function dragElementFrom(event) {
         return event.target.closest?.('[data-book-id], [data-decoration-id]');
+    }
+
+    function captureItemRects() {
+        return [...document.querySelectorAll('[data-shelf-id]')].flatMap((shelf) =>
+            [...shelf.querySelectorAll('[data-item-key]')].map((element) => {
+                const rect = element.getBoundingClientRect();
+
+                return {
+                    shelfId: Number(shelf.dataset.shelfId),
+                    key: element.dataset.itemKey,
+                    left: rect.left,
+                    width: rect.width,
+                };
+            })
+        );
     }
 
     function identifyDragElement(element) {
@@ -65,7 +88,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
     }
 
     function onPointerDown(event) {
-        if (event.pointerType === 'touch' || event.button !== 0 || candidate || isDragging.value) {
+        if (!canDrag() || event.pointerType === 'touch' || event.button !== 0 || candidate || isDragging.value) {
             return;
         }
 
@@ -89,6 +112,8 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
             type,
             item: found.item,
             shelf: found.shelf,
+            element,
+            itemRects: captureItemRects(),
             startX: event.clientX,
             startY: event.clientY,
             pointerId: event.pointerId,
@@ -141,7 +166,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
     }
 
     function onTouchStart(event) {
-        if (event.touches.length !== 1 || candidate || isDragging.value) {
+        if (!canDrag() || event.touches.length !== 1 || candidate || isDragging.value) {
             return;
         }
 
@@ -167,6 +192,8 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
             type,
             item: found.item,
             shelf: found.shelf,
+            element,
+            itemRects: captureItemRects(),
             startX: touch.clientX,
             startY: touch.clientY,
             pointerId: null,
@@ -235,6 +262,11 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
         candidate.activated = true;
         sourceShelf = candidate.shelf;
         draggedItem.value = { type: candidate.type, item: candidate.item };
+        const rect = candidate.element?.getBoundingClientRect?.();
+        dragSize.value = {
+            width: rect?.width ?? 0,
+            height: rect?.height ?? 0,
+        };
         dragMode.value = candidate.type === 'book' && candidate.item.view_mode === 'spines'
             ? 'spines'
             : 'covers';
@@ -265,138 +297,64 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
             return;
         }
 
-        if (draggedItem.value?.type === 'decoration') {
-            dropTargetId.value = target === sourceShelf.id ? null : target;
+        dropTargetId.value = target === sourceShelf.id ? null : target;
 
-            const shelf = getShelves().find((item) => item.id === target);
-            const element = document.elementFromPoint(x, y)?.closest?.('[data-book-id], [data-decoration-id]');
-            let hit = null;
+        const shelf = getShelves().find((item) => item.id === target);
+        const items = shelf?.items ?? [];
+        const movingKey = draggedItem.value
+            ? mixedKey(draggedItem.value.type, draggedItem.value.item.id)
+            : null;
+        const targetRects = (candidate?.itemRects ?? [])
+            .filter((rect) => rect.shelfId === target && rect.key !== movingKey)
+            .sort((a, b) => a.left - b.left);
+        let hit = null;
+        let place = 'after';
 
-            if (element) {
-                const identified = identifyDragElement(element);
+        if (targetRects.length > 0) {
+            const nextRect = targetRects.find((rect) => x < rect.left + rect.width / 2);
 
-                if (!(identified.type === 'decoration' && identified.id === draggedItem.value.item.id)) {
-                    hit = identified;
-                }
+            if (nextRect) {
+                hit = items.find((item) => item.key === nextRect.key) ?? null;
+                place = 'before';
+            } else {
+                const lastRect = targetRects[targetRects.length - 1];
+                hit = items.find((item) => item.key === lastRect.key) ?? null;
+                place = 'after';
             }
-
-            insertion.value = decorationInsertion(target, shelf, hit, x, y);
-
-            return;
+        } else if (items.length > 0) {
+            const element = document.elementFromPoint(x, y)?.closest?.('[data-item-key]');
+            hit = element ? items.find((item) => item.key === element.dataset.itemKey) ?? null : null;
         }
 
-        if (virtualTargets) {
-            dropTargetId.value = target === sourceShelf.id ? null : target;
-
-            const element = document.elementFromPoint(x, y)?.closest?.('[data-book-id]');
-            const books = getShelves().find((item) => item.id === target)?.books ?? [];
-            let hitBook = element
-                ? books.find((book) => book.id === Number(element.dataset.bookId))
-                : null;
-
-            if (hitBook?.id === draggedItem.value?.item.id) {
-                insertion.value = null;
+        if (!hit) {
+            if (items.length === 0) {
+                insertion.value = { shelfId: target, targetKey: null, position: 'after', anchor: { afterBookId: null, sort: 0 } };
 
                 return;
             }
 
-            let position = 'after';
+            const nextItem = items.find((item) => {
+                const itemElement = document.querySelector(`[data-item-key="${item.key}"]`);
+                const rect = itemElement?.getBoundingClientRect();
 
-            if (hitBook) {
-                const rect = element.getBoundingClientRect();
-                position = x >= rect.left + rect.width / 2 ? 'after' : 'before';
+                return rect && x < rect.left + rect.width / 2;
+            });
+
+            if (nextItem) {
+                hit = nextItem;
+                place = 'before';
             } else {
-                const bandElement = document.elementFromPoint(x, y)?.closest?.('[data-shelf-id]');
-                const rect = bandElement?.getBoundingClientRect();
-                const first = books[0] ?? null;
-
-                if (first && rect && x < rect.left + rect.width / 2) {
-                    hitBook = first;
-                    position = 'before';
-                } else {
-                    hitBook = books[books.length - 1] ?? null;
-                }
+                hit = items[items.length - 1];
+                place = 'after';
             }
-
-            insertion.value = {
-                shelfId: target,
-                bookId: hitBook?.id ?? null,
-                position,
-            };
-
-            return;
         }
-
-        if (target !== sourceShelf.id) {
-            dropTargetId.value = target;
-            insertion.value = null;
-
-            return;
-        }
-
-        dropTargetId.value = null;
-
-        const element = document.elementFromPoint(x, y)?.closest?.('[data-book-id]');
-
-        if (!element) {
-            const last = sourceShelf.books[sourceShelf.books.length - 1];
-
-            insertion.value = last
-                ? { shelfId: target, bookId: last.id, position: 'after' }
-                : null;
-
-            return;
-        }
-
-        const targetBookId = Number(element.dataset.bookId);
-
-        if (targetBookId === draggedItem.value?.item.id) {
-            insertion.value = null;
-
-            return;
-        }
-
-        const rect = element.getBoundingClientRect();
 
         insertion.value = {
             shelfId: target,
-            bookId: targetBookId,
-            position: x >= rect.left + rect.width / 2 ? 'after' : 'before',
-        };
-    }
-
-    function decorationInsertion(shelfId, shelf, hit, x, y) {
-        if (!shelf) {
-            return null;
-        }
-
-        let place = 'after';
-
-        if (hit) {
-            const selector = hit.type === 'book'
-                ? `[data-book-id="${hit.id}"]`
-                : `[data-decoration-id="${hit.id}"]`;
-            const rect = document.querySelector(selector)?.getBoundingClientRect();
-
-            if (rect) {
-                place = x >= rect.left + rect.width / 2 ? 'after' : 'before';
-            }
-        }
-
-        const anchor = resolveDecorationAnchor(
-            shelf.books ?? [],
-            shelf.decorations ?? [],
-            hit,
-            place,
-            draggedItem.value?.item.id ?? null
-        );
-
-        return {
-            shelfId,
-            bookId: hit?.type === 'book' ? hit.id : null,
-            decorationId: hit?.type === 'decoration' ? hit.id : null,
+            targetKey: hit.key,
+            bookId: hit.type === 'book' ? hit.id : null,
+            decorationId: hit.type === 'decoration' ? hit.id : null,
             position: place,
-            anchor,
         };
     }
 
@@ -434,13 +392,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
             return;
         }
 
-        if (current.type === 'decoration') {
-            onDrop(current, targetId, currentInsertion?.anchor ?? null);
-
-            return;
-        }
-
-        if (virtualTargets) {
+        if (current.type === 'decoration' || virtualTargets) {
             onDrop(current, targetId, currentInsertion);
 
             return;
@@ -479,6 +431,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
         candidate = null;
         sourceShelf = null;
         draggedItem.value = null;
+        dragSize.value = { width: 0, height: 0 };
         isDragging.value = false;
         dropTargetId.value = null;
         insertion.value = null;
@@ -516,6 +469,7 @@ export function useLibraryDrag(getShelves, onDrop, options = {}) {
 
     return {
         draggedItem,
+        dragSize,
         dragMode,
         pointer,
         isDragging,

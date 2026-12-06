@@ -1,44 +1,35 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import CategoryIcon from './CategoryIcon.vue';
 import DecorationCard from './DecorationCard.vue';
 import { DECORATION_CATEGORIES, DECORATION_ITEMS } from '@/decorations';
-import { DECORATION_SEASONS, activeSeasonsFor } from '@/decorationSeasons';
+import { DECORATION_SEASONS } from '@/decorationSeasons';
 import { useI18n } from '@/i18n';
 
 const props = defineProps({
     decorations: { type: Array, default: () => [] },
-    isMaster: { type: Boolean, default: false },
+    activeSeasonKeys: { type: Array, default: () => [] },
+    seasonalKinds: { type: Array, default: () => [] },
+    inactiveSeasonalKinds: { type: Array, default: () => [] },
+    secondsUntilSeasonChange: { type: Number, default: 0 },
 });
 
 const { t } = useI18n();
 
-const FILTERS = [
-    { key: 'all' },
-    ...DECORATION_CATEGORIES.map(({ key }) => ({ key })),
-];
-
 const activeCategory = ref('all');
 const addingKind = ref(null);
-
-const visibleItems = computed(() => {
-    if (activeCategory.value === 'all') {
-        return DECORATION_ITEMS;
-    }
-
-    return DECORATION_ITEMS.filter((item) => item.category === activeCategory.value);
-});
+const addError = ref('');
 
 const visibleSeasons = computed(() =>
-    props.isMaster ? DECORATION_SEASONS : activeSeasonsFor()
+    DECORATION_SEASONS.filter((season) => props.activeSeasonKeys.includes(season.key))
 );
-
-const showSeasons = computed(
-    () => activeCategory.value === 'all' && visibleSeasons.value.length > 0
+const seasonalKindSet = computed(() => new Set(props.seasonalKinds));
+const inactiveKindSet = computed(() => new Set(props.inactiveSeasonalKinds));
+const permanentItems = computed(() =>
+    DECORATION_ITEMS.filter((item) => !seasonalKindSet.value.has(item.kind))
 );
-
-const placedByKind = computed(() => {
+const ownedByKind = computed(() => {
     const groups = {};
 
     props.decorations.forEach((decoration) => {
@@ -50,9 +41,166 @@ const placedByKind = computed(() => {
 
     return groups;
 });
+const myItems = computed(() => Object.keys(ownedByKind.value).map((kind) => {
+    const category = DECORATION_ITEMS.find((item) => item.kind === kind);
+    const season = DECORATION_SEASONS.find((item) => item.objects.includes(kind));
+
+    return {
+        kind,
+        category: 'mine',
+        tone: category?.tone ?? season?.tone ?? 'bg-gradient-to-br from-dorado/15 via-surface to-accent-soft/30',
+    };
+}));
+const filters = computed(() => [
+    { key: 'all', icon: 'all' },
+    ...DECORATION_CATEGORIES
+        .filter((category) => category.items.some((kind) => !seasonalKindSet.value.has(kind)))
+        .map(({ key }) => ({ key, icon: key })),
+    ...visibleSeasons.value.map((season) => ({
+        key: `season:${season.key}`,
+        icon: season.key === 'christmas' ? 'christmas' : 'season',
+        season,
+    })),
+    ...(myItems.value.length > 0 ? [{ key: 'mine', icon: 'keepsakes' }] : []),
+]);
+const displayedSeasons = computed(() => {
+    if (activeCategory.value === 'all') {
+        return visibleSeasons.value;
+    }
+
+    if (!activeCategory.value.startsWith('season:')) {
+        return [];
+    }
+
+    const selectedKey = activeCategory.value.slice('season:'.length);
+
+    return visibleSeasons.value.filter((season) => season.key === selectedKey);
+});
+const showPermanentCollection = computed(() => !activeCategory.value.startsWith('season:'));
+const visibleItems = computed(() => {
+    if (activeCategory.value === 'all') {
+        return permanentItems.value;
+    }
+
+    if (activeCategory.value === 'mine') {
+        return myItems.value;
+    }
+
+    if (activeCategory.value.startsWith('season:')) {
+        return [];
+    }
+
+    return permanentItems.value.filter((item) => item.category === activeCategory.value);
+});
+
+let seasonRefreshTimeout = null;
+let seasonRefreshRemaining = 0;
+let refreshInProgress = false;
+
+function refreshSeasonProps() {
+    if (refreshInProgress) {
+        return;
+    }
+
+    refreshInProgress = true;
+    router.reload({
+        only: ['activeSeasonKeys', 'seasonalKinds', 'inactiveSeasonalKinds', 'secondsUntilSeasonChange'],
+        preserveScroll: true,
+        onFinish: () => {
+            refreshInProgress = false;
+        },
+    });
+}
+
+function scheduleSeasonRefresh() {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    window.clearTimeout(seasonRefreshTimeout);
+    seasonRefreshRemaining = Math.max(0, Number(props.secondsUntilSeasonChange) * 1000 + 500);
+
+    if (seasonRefreshRemaining <= 0) {
+        return;
+    }
+
+    const scheduleChunk = () => {
+        const delay = Math.min(seasonRefreshRemaining, 2_000_000_000);
+        seasonRefreshRemaining -= delay;
+        seasonRefreshTimeout = window.setTimeout(() => {
+            if (seasonRefreshRemaining > 0) {
+                scheduleChunk();
+            } else {
+                refreshSeasonProps();
+            }
+        }, delay);
+    };
+
+    scheduleChunk();
+}
+
+watch(() => props.secondsUntilSeasonChange, scheduleSeasonRefresh, { immediate: true });
+
+watch(visibleSeasons, (seasons) => {
+    if (activeCategory.value.startsWith('season:')) {
+        const selectedKey = activeCategory.value.slice('season:'.length);
+
+        if (!seasons.some((season) => season.key === selectedKey)) {
+            activeCategory.value = 'all';
+        }
+    }
+});
+
+watch(myItems, (items) => {
+    if (activeCategory.value === 'mine' && items.length === 0) {
+        activeCategory.value = 'all';
+    }
+});
+
+watch(filters, (options) => {
+    if (!options.some((option) => option.key === activeCategory.value)) {
+        activeCategory.value = 'all';
+    }
+});
+
+function rowsFor(kind) {
+    return ownedByKind.value[kind] ?? [];
+}
+
+function placedRows(kind) {
+    return rowsFor(kind).filter((decoration) => decoration.shelf_id !== null);
+}
+
+function inventoryRows(kind) {
+    return rowsFor(kind).filter((decoration) => decoration.shelf_id === null);
+}
 
 function placedCount(kind) {
-    return (placedByKind.value[kind] ?? []).length;
+    return placedRows(kind).length;
+}
+
+function availableCount(kind) {
+    return inventoryRows(kind).length;
+}
+
+function placedId(kind) {
+    return placedRows(kind)[0]?.id ?? null;
+}
+
+function inventoryId(kind) {
+    return inventoryRows(kind)[0]?.id ?? null;
+}
+
+function canObtain(kind) {
+    if (placedCount(kind) > 0 || availableCount(kind) > 0) {
+        return false;
+    }
+
+    if (inactiveKindSet.value.has(kind)) {
+        return false;
+    }
+
+    return true;
 }
 
 function nameFor(kind) {
@@ -60,9 +208,21 @@ function nameFor(kind) {
 }
 
 function filterLabel(key) {
-    return key === 'all'
-        ? t('ui.decoration_filter_all')
-        : t(`ui.decoration_category_${key}`);
+    if (key === 'all') {
+        return t('ui.decoration_filter_all');
+    }
+
+    if (key === 'mine') {
+        return t('ui.decoration_filter_mine');
+    }
+
+    if (key.startsWith('season:')) {
+        const season = visibleSeasons.value.find((item) => item.key === key.slice('season:'.length));
+
+        return season ? t(season.label) : '';
+    }
+
+    return t(`ui.decoration_category_${key}`);
 }
 
 function sectionItems(season) {
@@ -79,12 +239,16 @@ function add(kind) {
     }
 
     addingKind.value = kind;
+    addError.value = '';
 
     router.post(
         '/decorations',
         { kind, color: 'cream' },
         {
             preserveScroll: true,
+            onError: (errors) => {
+                addError.value = errors.kind ?? t('ui.decoration_add_error');
+            },
             onFinish: () => {
                 addingKind.value = null;
             },
@@ -92,13 +256,31 @@ function add(kind) {
     );
 }
 
-function removeLast(kind) {
-    const [decoration] = placedByKind.value[kind] ?? [];
-
-    if (decoration) {
-        router.delete(`/decorations/${decoration.id}`, { preserveScroll: true });
-    }
+function unplace(id) {
+    router.patch(`/decorations/${id}/unplace`, {}, { preserveScroll: true });
 }
+
+function destroy(id) {
+    const decoration = props.decorations.find((item) => item.id === id);
+
+    if (!decoration) {
+        return;
+    }
+
+    const name = nameFor(decoration.kind);
+
+    if (typeof window !== 'undefined' && !window.confirm(t('ui.decoration_permanent_delete_confirm', { name }))) {
+        return;
+    }
+
+    router.delete(`/decorations/${id}`, { preserveScroll: true });
+}
+
+onBeforeUnmount(() => {
+    if (typeof window !== 'undefined') {
+        window.clearTimeout(seasonRefreshTimeout);
+    }
+});
 </script>
 
 <template>
@@ -112,7 +294,7 @@ function removeLast(kind) {
                 :aria-label="t('ui.decoration_categories')"
             >
                 <button
-                    v-for="option in FILTERS"
+                    v-for="option in filters"
                     :key="option.key"
                     type="button"
                     class="inline-flex shrink-0 items-center gap-2 rounded-pill border px-3.5 py-2 text-xs font-medium transition duration-200 motion-reduce:transition-none"
@@ -125,27 +307,19 @@ function removeLast(kind) {
                     :aria-pressed="activeCategory === option.key"
                     @click="activeCategory = option.key"
                 >
-                    <CategoryIcon :name="option.key" class="h-4 w-4" />
+                    <CategoryIcon :name="option.icon" class="h-4 w-4" />
                     <span>{{ filterLabel(option.key) }}</span>
                 </button>
             </div>
         </section>
 
-        <template v-if="showSeasons">
-            <div
-                v-if="isMaster"
-                class="flex items-center justify-between gap-3 rounded-boutique border border-dorado/30 bg-dorado/10 px-4 py-3"
-            >
-                <p class="text-sm text-ink">
-                    {{ t('ui.decorations_season_preview') }}
-                </p>
-                <span class="rounded-pill border border-dorado/40 bg-surface px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-dorado">
-                    {{ t('ui.decorations_season_preview_badge') }}
-                </span>
-            </div>
+        <p v-if="addError" role="alert" class="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+            {{ addError }}
+        </p>
 
+        <template v-if="displayedSeasons.length > 0">
             <section
-                v-for="season in visibleSeasons"
+                v-for="season in displayedSeasons"
                 :key="season.key"
                 class="space-y-4"
                 :data-decoration-season="season.key"
@@ -177,17 +351,22 @@ function removeLast(kind) {
                         :name="item.name"
                         :tone="item.tone"
                         :placed-count="placedCount(item.kind)"
+                        :available-count="availableCount(item.kind)"
+                        :placed-id="placedId(item.kind)"
+                        :inventory-id="inventoryId(item.kind)"
+                        :can-obtain="canObtain(item.kind)"
                         :adding="addingKind === item.kind"
                         @add="add"
-                        @remove="removeLast"
+                        @unplace="unplace"
+                        @delete="destroy"
                     />
                 </div>
             </section>
         </template>
 
-        <section class="space-y-4">
+        <section v-if="showPermanentCollection" class="space-y-4">
             <h2 class="font-serif text-2xl text-heading">
-                {{ t('ui.decorations_collection') }}
+                {{ activeCategory === 'mine' ? t('ui.decoration_filter_mine') : t('ui.decorations_collection') }}
             </h2>
 
             <p
@@ -208,9 +387,14 @@ function removeLast(kind) {
                     :name="nameFor(item.kind)"
                     :tone="item.tone"
                     :placed-count="placedCount(item.kind)"
+                    :available-count="availableCount(item.kind)"
+                    :placed-id="placedId(item.kind)"
+                    :inventory-id="inventoryId(item.kind)"
+                    :can-obtain="canObtain(item.kind)"
                     :adding="addingKind === item.kind"
                     @add="add"
-                    @remove="removeLast"
+                    @unplace="unplace"
+                    @delete="destroy"
                 />
             </div>
         </section>

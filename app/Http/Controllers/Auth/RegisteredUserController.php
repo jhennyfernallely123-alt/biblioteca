@@ -4,12 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Services\DefaultShelvesService;
-use Illuminate\Auth\Events\Registered;
+use App\Services\UserRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +15,7 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
-    public function __construct(private DefaultShelvesService $defaultShelves) {}
+    public function __construct(private UserRegistrationService $registrations) {}
 
     /**
      * Display the registration view.
@@ -42,23 +39,13 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = DB::transaction(function () use ($request) {
-            $user = User::create([
-                'name' => $request->name,
-                'nickname' => $request->nickname,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-            ]);
+        $this->registrations->register([
+            'name' => $request->name,
+            'nickname' => $request->nickname,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
 
-            $this->defaultShelves->createFor($user);
-
-            return $user;
-        });
-
-        event(new Registered($user));
-
-        Auth::login($user);
-
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route('login')->with('status', __('ui.auth_registration_success'));
     }
 }

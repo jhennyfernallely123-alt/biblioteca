@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Book;
+use App\Models\Decoration;
 use App\Models\Shelf;
 use App\Models\User;
 
@@ -8,6 +9,110 @@ beforeEach(function () {
     $this->user = User::factory()->create();
     $this->shelf = Shelf::factory()->for($this->user)->create();
     $this->actingAs($this->user);
+});
+
+it('reordena decoraciones colocadas sin incluir filas de inventario', function () {
+    $placed = Decoration::factory()->for($this->user)->for($this->shelf)->create([
+        'band' => 0,
+        'scale' => 1.2,
+    ]);
+    $inventory = Decoration::factory()->for($this->user)->create([
+        'shelf_id' => null,
+        'band' => 3,
+        'scale' => 1.4,
+    ]);
+
+    $this->patch(route('bookcase.sequence'), [
+        'items' => [[
+            'type' => 'decoration',
+            'id' => $placed->id,
+            'band' => 0,
+            'position' => 0,
+        ]],
+    ])->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($placed->fresh()->shelf_id)->toBe($this->shelf->id)
+        ->and($inventory->fresh()->shelf_id)->toBeNull()
+        ->and($inventory->fresh()->band)->toBe(3)
+        ->and($inventory->fresh()->scale)->toBe(1.4);
+});
+
+it('persiste libros y decoraciones en una única secuencia ordenada', function () {
+    $books = collect(range(0, 2))->map(fn (int $index) => Book::factory()
+        ->for($this->user)
+        ->for($this->shelf)
+        ->create([
+            'title' => "Secuencia {$index}",
+            'band' => 0,
+            'band_position' => $index,
+        ]));
+    $decoration = Decoration::factory()->for($this->user)->for($this->shelf)->create([
+        'kind' => 'brujula',
+        'band' => 0,
+        'after_book_id' => $books[2]->id,
+        'sort' => 0,
+    ]);
+
+    $this->patch(route('bookcase.sequence'), [
+        'items' => [
+            ['type' => 'book', 'id' => $books[0]->id, 'band' => 0, 'position' => 0],
+            ['type' => 'decoration', 'id' => $decoration->id, 'band' => 0, 'position' => 1],
+            ['type' => 'book', 'id' => $books[1]->id, 'band' => 0, 'position' => 2],
+            ['type' => 'book', 'id' => $books[2]->id, 'band' => 0, 'position' => 3],
+        ],
+    ])->assertRedirect();
+
+    expect($books[0]->fresh()->band_position)->toBe(0)
+        ->and($books[1]->fresh()->band_position)->toBe(1)
+        ->and($books[2]->fresh()->band_position)->toBe(2)
+        ->and($decoration->fresh()->band)->toBe(0)
+        ->and($decoration->fresh()->after_book_id)->toBe($books[0]->id)
+        ->and($decoration->fresh()->sort)->toBe(0)
+        ->and($decoration->fresh()->shelf_id)->toBe($this->shelf->id);
+});
+
+it('rechaza elementos ajenos en el orden mixto', function () {
+    $foreignShelf = Shelf::factory()->for(User::factory())->create();
+    $foreignBook = Book::factory()->for($foreignShelf->user)->for($foreignShelf)->create();
+
+    $this->patch(route('bookcase.sequence'), [
+        'items' => [
+            ['type' => 'book', 'id' => $foreignBook->id, 'band' => 0, 'position' => 0],
+        ],
+    ])->assertNotFound();
+});
+
+it('mueve una decoración al seguir a un libro reordenado', function () {
+    $books = collect(range(0, 2))->map(fn (int $index) => Book::factory()
+        ->for($this->user)
+        ->for($this->shelf)
+        ->create([
+            'title' => "Orden mixto {$index}",
+            'band' => 0,
+            'band_position' => $index,
+            'position' => $index,
+        ]));
+    $decoration = Decoration::factory()->for($this->user)->for($this->shelf)->create([
+        'kind' => 'brujula',
+        'band' => 0,
+        'after_book_id' => $books[0]->id,
+        'sort' => 0,
+    ]);
+
+    $this->patch(route('bookcase.sequence'), [
+        'items' => [
+            ['type' => 'book', 'id' => $books[0]->id, 'band' => 0, 'position' => 0],
+            ['type' => 'book', 'id' => $books[1]->id, 'band' => 0, 'position' => 1],
+            ['type' => 'decoration', 'id' => $decoration->id, 'band' => 0, 'position' => 2],
+            ['type' => 'book', 'id' => $books[2]->id, 'band' => 0, 'position' => 3],
+        ],
+    ])->assertRedirect();
+
+    expect($decoration->fresh()->after_book_id)->toBe($books[1]->id)
+        ->and($decoration->fresh()->sort)->toBe(0)
+        ->and($books[1]->fresh()->shelf_id)->toBe($this->shelf->id)
+        ->and($books[1]->fresh()->position)->toBe(1);
 });
 
 it('mueve un libro a otra banda y empuja el sobrante a la siguiente', function () {

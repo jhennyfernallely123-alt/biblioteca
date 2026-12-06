@@ -23,13 +23,14 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
-    Route::get('auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
-        ->whereIn('provider', ['google', 'facebook'])
-        ->name('auth.redirect');
+    Route::get('auth/google/redirect', [SocialAuthController::class, 'redirect'])
+        ->defaults('provider', 'google')
+        ->name('auth.google.redirect');
 
-    Route::get('auth/{provider}/callback', [SocialAuthController::class, 'callback'])
-        ->whereIn('provider', ['google', 'facebook'])
-        ->name('auth.callback');
+    Route::get('auth/google/callback', [SocialAuthController::class, 'callback'])
+        ->middleware('throttle:10,1')
+        ->defaults('provider', 'google')
+        ->name('auth.google.callback');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
@@ -43,6 +44,11 @@ Route::middleware('guest')->group(function () {
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
 });
+
+Route::get('auth/{provider}/link/{user}', [SocialAuthController::class, 'link'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->where('provider', 'google')
+    ->name('auth.social.link');
 
 Route::middleware(['auth', 'nickname'])->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)

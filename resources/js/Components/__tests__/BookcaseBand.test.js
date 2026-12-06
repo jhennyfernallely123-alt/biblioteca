@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildBands } from '../../bookcaseBands';
 
 const mocks = vi.hoisted(() => ({ patch: vi.fn() }));
 
@@ -71,6 +72,56 @@ describe('BookcaseBand', () => {
             { view_mode: 'spines' },
             { preserveScroll: true, preserveState: true }
         );
+    });
+
+    it('renderiza libros y decoraciones en una única secuencia ordenada', () => {
+        const books = [
+            makeBook({ id: 1, band: 0, band_position: 0, view_mode: 'covers' }),
+            makeBook({ id: 2, band: 0, band_position: 1, view_mode: 'covers' }),
+        ];
+        const decorations = [
+            { id: 15, kind: 'brujula', color: 'cream', band: 0, scale: 1, after_book_id: 1, sort: 0 },
+        ];
+        const band = buildBands(books, decorations)[0];
+        const wrapper = mount(BookcaseBand, { props: { band } });
+
+        const order = wrapper.findAll('[data-book-id], [data-decoration-id]').map((element) =>
+            element.attributes('data-book-id')
+                ? `b${element.attributes('data-book-id')}`
+                : `d${element.attributes('data-decoration-id')}`
+        );
+
+        expect(order).toEqual(['b1', 'd15', 'b2']);
+    });
+
+    it('abre un hueco entre libros durante el arrastre de una decoración', () => {
+        const books = [
+            makeBook({ id: 1, band: 0, band_position: 0 }),
+            makeBook({ id: 2, band: 0, band_position: 1 }),
+            makeBook({ id: 3, band: 0, band_position: 2 }),
+        ];
+        const decorations = [
+            { id: 15, kind: 'brujula', color: 'cream', band: 0, scale: 1, after_book_id: 3, sort: 0 },
+        ];
+        const wrapper = mount(BookcaseBand, {
+            props: {
+                band: buildBands(books, decorations)[0],
+                editMode: true,
+                dragActive: true,
+                draggingDecorationId: 15,
+                insertion: { shelfId: 0, targetKey: 'b2', position: 'before' },
+                draggedWidth: 60,
+                draggedHeight: 100,
+            },
+        });
+
+        const order = wrapper.findAll('[data-item-key], [data-drop-placeholder]').map((element) =>
+            element.attributes('data-drop-placeholder') !== undefined
+                ? 'gap'
+                : element.attributes('data-item-key')
+        );
+
+        expect(order).toEqual(['b1', 'gap', 'b2', 'b3']);
     });
 
     it('mezcla lomos y portadas en la misma banda', () => {

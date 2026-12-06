@@ -11,7 +11,10 @@ it('crea las estanterías iniciales al registrarse', function () {
         'password_confirmation' => 'password123',
     ]);
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('login', absolute: false))
+        ->assertSessionHas('status', __('ui.auth_registration_success'));
+
+    $this->assertGuest();
 
     $user = User::where('email', 'ana@example.com')->firstOrFail();
 

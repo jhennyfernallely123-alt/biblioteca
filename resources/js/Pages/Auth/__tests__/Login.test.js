@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
     post: vi.fn(),
     reset: vi.fn(),
-    page: { props: { socialProviders: { google: false, facebook: false }, flash: {} } },
+    page: { props: { socialProviders: { google: false }, flash: {} } },
     form: { email: '', password: '', remember: false, processing: false, errors: {} },
 }));
 
@@ -26,13 +26,13 @@ import Login from '../Login.vue';
 
 describe('Login', () => {
     beforeEach(() => {
-        mocks.page.props.socialProviders = { google: false, facebook: false };
+        mocks.page.props.socialProviders = { google: false };
         mocks.page.props.flash = {};
         mocks.form.processing = false;
         mocks.form.errors = {};
     });
 
-    it('muestra el formulario, el ojo de contraseña y los proveedores deshabilitados', () => {
+    it('muestra el formulario, el ojo de contraseña y el proveedor deshabilitado', () => {
         const wrapper = mount(Login, { props: { canResetPassword: true } });
 
         expect(wrapper.text()).toContain('Iniciar sesión');
@@ -40,6 +40,21 @@ describe('Login', () => {
         expect(wrapper.get('#password').attributes('type')).toBe('password');
         expect(wrapper.text()).toContain('O CONTINÚA CON');
         expect(wrapper.text()).toContain('PRÓXIMAMENTE');
+    });
+
+    it('muestra y permite cerrar la confirmación de recuperación de contraseña', async () => {
+        const wrapper = mount(Login, {
+            props: { canResetPassword: true, status: 'password-reset-link-sent' },
+        });
+
+        const notification = wrapper.get('.login-status--recovery');
+
+        expect(notification.text()).toContain('¡Solicitud de recuperación exitosa!');
+        expect(notification.text()).toContain('revisa la carpeta de spam o correo no deseado.');
+
+        await wrapper.get('button[aria-label="Cerrar notificación"]').trigger('click');
+
+        expect(wrapper.find('.login-status--recovery').exists()).toBe(false);
     });
 
     it('envía el formulario a /login', async () => {
@@ -61,13 +76,13 @@ describe('Login', () => {
         expect(wrapper.get('#password').attributes('placeholder')).toBe('Ingresa tu contraseña');
     });
 
-    it('usa Google real si está configurado pero mantiene Facebook próximamente', () => {
-        mocks.page.props.socialProviders = { google: true, facebook: true };
+    it('usa Google real si está configurado y no muestra Facebook', () => {
+        mocks.page.props.socialProviders = { google: true };
         const wrapper = mount(Login, { props: { canResetPassword: true } });
 
         expect(wrapper.find('a[href="/auth/google/redirect"]').exists()).toBe(true);
         expect(wrapper.find('a[href="/auth/facebook/redirect"]').exists()).toBe(false);
-        expect(wrapper.findAll('button[disabled]').some((button) => button.text().includes('Facebook'))).toBe(true);
+        expect(wrapper.text()).not.toContain('Facebook');
     });
 
     it('mantiene errores reales, recuperación y deshabilita el envío mientras procesa', () => {

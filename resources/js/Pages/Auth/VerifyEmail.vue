@@ -1,58 +1,54 @@
 <script setup>
 import { computed } from 'vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
+import AuthButton from '@/Components/Auth/AuthButton.vue';
+import AuthForm from '@/Components/Auth/AuthForm.vue';
+import AuthHeading from '@/Components/Auth/AuthHeading.vue';
+import AuthLogout from '@/Components/Auth/AuthLogout.vue';
+import AuthStatus from '@/Components/Auth/AuthStatus.vue';
+import LoginLayout from '@/Layouts/LoginLayout.vue';
+import { useI18n } from '@/i18n';
 
 const props = defineProps({
     status: {
         type: String,
+        default: '',
     },
 });
 
+const { t } = useI18n();
 const form = useForm({});
+
+const verificationLinkSent = computed(() => props.status === 'verification-link-sent');
+const statusMessage = computed(() => verificationLinkSent.value ? t('ui.auth_verify_sent') : '');
 
 const submit = () => {
     form.post('/email/verification-notification');
 };
-
-const verificationLinkSent = computed(
-    () => props.status === 'verification-link-sent',
-);
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Verificar correo" />
+    <LoginLayout>
+        <Head :title="t('ui.auth_verify_title')" />
 
-        <div class="mb-6">
-            <h1 class="font-serif text-2xl text-accent">Verifica tu correo</h1>
-            <p class="mt-1 text-sm text-ink-muted">
-                Te enviamos un enlace de verificación. Si no lo recibiste, podemos enviarte otro.
-            </p>
-        </div>
+        <AuthHeading :title="t('ui.auth_verify_title')" :subtitle="t('ui.auth_verify_subtitle')" />
+        <AuthStatus :message="statusMessage" />
 
-        <div v-if="verificationLinkSent" class="mb-4 text-sm font-medium text-success">
-            Enviamos un nuevo enlace al correo con el que te registraste.
-        </div>
-
-        <form @submit.prevent="submit" class="space-y-4">
-            <PrimaryButton
-                class="w-full justify-center"
-                :class="{ 'opacity-50': form.processing }"
-                :disabled="form.processing"
+        <AuthForm @submit="submit">
+            <AuthButton
+                :label="t('ui.auth_verify_submit')"
+                :processing-label="t('ui.auth_verify_processing')"
+                :processing="form.processing"
             >
-                Reenviar enlace
-            </PrimaryButton>
+                <template #icon>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="2.5" y="5" width="19" height="14" rx="2" />
+                        <path d="m3.5 6 8.5 7 8.5-7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </template>
+            </AuthButton>
+        </AuthForm>
 
-            <Link
-                href="/logout"
-                method="post"
-                as="button"
-                class="block w-full text-center text-sm text-secondary underline hover:text-accent focus:outline-none focus:ring-2 focus:ring-secondary"
-            >
-                Cerrar sesión
-            </Link>
-        </form>
-    </GuestLayout>
+        <AuthLogout :label="t('ui.auth_verify_logout')" />
+    </LoginLayout>
 </template>

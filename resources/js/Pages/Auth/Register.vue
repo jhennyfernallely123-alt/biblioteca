@@ -1,13 +1,18 @@
 <script setup>
 import { computed } from 'vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PasswordInput from '@/Components/PasswordInput.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import SocialLoginButtons from '@/Components/SocialLoginButtons.vue';
-import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import AuthButton from '@/Components/Auth/AuthButton.vue';
+import AuthField from '@/Components/Auth/AuthField.vue';
+import AuthFooter from '@/Components/Auth/AuthFooter.vue';
+import AuthForm from '@/Components/Auth/AuthForm.vue';
+import AuthHeading from '@/Components/Auth/AuthHeading.vue';
+import AuthSocial from '@/Components/Auth/AuthSocial.vue';
+import LoginLayout from '@/Layouts/LoginLayout.vue';
+import { useI18n } from '@/i18n';
+
+const { t } = useI18n();
+const page = usePage();
+const socialProviders = computed(() => page.props.socialProviders ?? { google: false });
 
 const form = useForm({
     name: '',
@@ -17,9 +22,6 @@ const form = useForm({
     password_confirmation: '',
 });
 
-const page = usePage();
-const socialProviders = computed(() => page.props.socialProviders ?? { google: false, facebook: false });
-
 const submit = () => {
     form.post('/register', {
         onFinish: () => form.reset('password', 'password_confirmation'),
@@ -28,124 +30,83 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Crear cuenta" />
+    <LoginLayout compact>
+        <Head :title="t('ui.auth_register_title')" />
 
-        <div class="mb-6">
-            <h1 class="font-serif text-2xl text-accent">Crear cuenta</h1>
-            <p class="mt-1 text-sm text-ink-muted">
-                Empieza tu biblioteca personal con tres estanterías listas.
-            </p>
-        </div>
+        <AuthHeading :title="t('ui.auth_register_title')" :subtitle="t('ui.auth_register_subtitle')" />
 
-        <form @submit.prevent="submit" class="space-y-4">
-            <div>
-                <InputLabel for="name" value="Nombre" />
+        <AuthForm dense @submit="submit">
+            <AuthField
+                id="name"
+                v-model="form.name"
+                :label="t('ui.auth_name')"
+                :placeholder="t('ui.auth_name_placeholder')"
+                icon="user"
+                autocomplete="name"
+                autofocus
+                :error="form.errors.name"
+            />
+            <AuthField
+                id="nickname"
+                v-model="form.nickname"
+                :label="t('ui.auth_nickname')"
+                :placeholder="t('ui.auth_nickname_placeholder_register')"
+                :help="t('ui.auth_nickname_help_register')"
+                icon="user"
+                autocomplete="nickname"
+                :maxlength="50"
+                :error="form.errors.nickname"
+            />
+            <AuthField
+                id="email"
+                v-model="form.email"
+                :label="t('ui.auth_email')"
+                :placeholder="t('ui.auth_email_placeholder')"
+                type="email"
+                icon="mail"
+                autocomplete="username"
+                :error="form.errors.email"
+            />
+            <AuthField
+                id="password"
+                v-model="form.password"
+                :label="t('ui.auth_password')"
+                :placeholder="t('ui.auth_password_placeholder')"
+                type="password"
+                icon="lock"
+                autocomplete="new-password"
+                :error="form.errors.password"
+            />
+            <AuthField
+                id="password_confirmation"
+                v-model="form.password_confirmation"
+                :label="t('ui.auth_password_confirmation')"
+                :placeholder="t('ui.auth_password_confirmation_placeholder')"
+                type="password"
+                icon="lock"
+                autocomplete="new-password"
+                :error="form.errors.password_confirmation"
+            />
 
-                <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.name"
-                    required
-                    autofocus
-                    autocomplete="name"
-                />
-
-                <InputError class="mt-2" :message="form.errors.name" />
-            </div>
-
-            <div>
-                <InputLabel for="nickname" value="Apodo" />
-
-                <TextInput
-                    id="nickname"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.nickname"
-                    required
-                    maxlength="50"
-                    autocomplete="nickname"
-                />
-
-                <p class="mt-1 text-xs text-ink-muted">
-                    Así te saludaremos al entrar.
-                </p>
-
-                <InputError class="mt-2" :message="form.errors.nickname" />
-            </div>
-
-            <div>
-                <InputLabel for="email" value="Correo electrónico" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autocomplete="username"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div>
-                <InputLabel for="password" value="Contraseña" />
-
-                <PasswordInput
-                    id="password"
-                    class="mt-1"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div>
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirmar contraseña"
-                />
-
-                <PasswordInput
-                    id="password_confirmation"
-                    class="mt-1"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
-
-            <PrimaryButton
-                class="w-full justify-center"
-                :class="{ 'opacity-50': form.processing }"
-                :disabled="form.processing"
+            <AuthButton
+                :label="t('ui.auth_register_submit')"
+                :processing-label="t('ui.auth_register_processing')"
+                :processing="form.processing"
             >
-                Crear cuenta
-            </PrimaryButton>
-        </form>
+                <template #icon>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3.5" />
+                        <path d="M3 20c0-3.3 2.7-6 6-6 1.5 0 2.9.6 4 1.5M18 14v6m-3-3h6" stroke-linecap="round" />
+                    </svg>
+                </template>
+            </AuthButton>
+        </AuthForm>
 
-        <div class="my-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-            <span class="h-px flex-1 bg-edge" />
-            o continúa con
-            <span class="h-px flex-1 bg-edge" />
-        </div>
+        <AuthSocial :providers="socialProviders" />
 
-        <SocialLoginButtons :providers="socialProviders" />
-
-        <div class="mt-6 border-t border-edge pt-5 text-center text-sm text-ink-muted">
-            ¿Ya tienes cuenta?
-            <Link href="/login" class="font-medium text-secondary underline hover:text-accent">
-                Inicia sesión
-            </Link>
-        </div>
-    </GuestLayout>
+        <AuthFooter>
+            {{ t('ui.auth_register_have_account') }}
+            <Link href="/login">{{ t('ui.auth_register_sign_in') }}</Link>
+        </AuthFooter>
+    </LoginLayout>
 </template>

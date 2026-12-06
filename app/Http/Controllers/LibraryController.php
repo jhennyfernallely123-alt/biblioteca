@@ -28,7 +28,7 @@ class LibraryController extends Controller
 
         return Inertia::render('Library/Index', [
             'books' => $books,
-            'decorations' => $request->user()->decorations()->get(),
+            'decorations' => $request->user()->decorations()->placed()->get(),
             'stats' => $stats,
         ]);
     }

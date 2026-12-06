@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBands, insertBookInBand, packBands, visualDropTarget } from './bookcaseBands';
+import { buildBands, insertBookInBand, visualDropTarget } from './bookcaseBands';
 
 const book = (id, band = 0, bandPosition = 0) => ({
     id,
@@ -37,6 +37,13 @@ describe('buildBands', () => {
 
         expect(bands).toHaveLength(1);
         expect(bands[0].decorations.map((item) => item.id)).toEqual([9, 10]);
+    });
+
+    it('conserva una banda vacía en libros cuando la decoración fue repartida por capacidad', () => {
+        const bands = buildBands([book(1, 0)], [{ ...decoration(9, null), band: 1 }]);
+
+        expect(bands.map((band) => band.id)).toEqual([0, 1]);
+        expect(bands[1].items.map((item) => item.key)).toEqual(['d9']);
     });
 
     it('respeta la banda guardada de cada decoración', () => {
@@ -167,60 +174,6 @@ describe('insertBookInBand', () => {
             9,
         ]);
         expect(next.filter((item) => item.band === 2).map((item) => item.id)).toEqual([10]);
-    });
-});
-
-describe('packBands', () => {
-    it('llena una sola banda cuando los libros caben en el ancho', () => {
-        const books = [book(1, 0, 0), book(2, 0, 1), book(3, 0, 2)];
-
-        const bands = packBands(books, [], 1000);
-
-        expect(bands).toHaveLength(1);
-        expect(bands[0].books.map((item) => item.id)).toEqual([1, 2, 3]);
-    });
-
-    it('reparte en varias bandas cuando se supera el ancho disponible', () => {
-        const books = [
-            book(1, 0, 0),
-            book(2, 0, 1),
-            book(3, 0, 2),
-            book(4, 0, 3),
-            book(5, 0, 4),
-        ];
-
-        const bands = packBands(books, [], 500);
-
-        expect(bands.map((band) => band.books.map((item) => item.id))).toEqual([
-            [1, 2, 3],
-            [4, 5],
-        ]);
-    });
-
-    it('respeta el orden guardado al empaquetar', () => {
-        const books = [book(1, 1, 1), book(2, 0, 1), book(3, 0, 0), book(4, 1, 0)];
-
-        const bands = packBands(books, [], 1000);
-
-        expect(bands[0].books.map((item) => item.id)).toEqual([3, 2, 4, 1]);
-    });
-
-    it('coloca la decoración en la banda visual de su libro ancla', () => {
-        const books = [book(1, 0, 0), book(2, 0, 1), book(3, 1, 0)];
-
-        const bands = packBands(books, [decoration(9, 2)], 300);
-
-        expect(bands[0].decorations).toHaveLength(0);
-        expect(bands[1].decorations.map((item) => item.id)).toEqual([9]);
-    });
-
-    it('reparte las decoraciones sobrantes en bandas siguientes', () => {
-        const books = [book(1, 0, 0), book(2, 0, 1)];
-
-        const bands = packBands(books, [decoration(9, 1), decoration(10, 1)], 1000);
-
-        expect(bands[0].decorations.map((item) => item.id)).toEqual([9]);
-        expect(bands[1].decorations.map((item) => item.id)).toEqual([10]);
     });
 });
 

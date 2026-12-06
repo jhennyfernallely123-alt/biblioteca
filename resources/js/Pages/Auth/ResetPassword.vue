@@ -1,11 +1,12 @@
 <script setup>
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PasswordInput from '@/Components/PasswordInput.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import AuthButton from '@/Components/Auth/AuthButton.vue';
+import AuthField from '@/Components/Auth/AuthField.vue';
+import AuthFooter from '@/Components/Auth/AuthFooter.vue';
+import AuthForm from '@/Components/Auth/AuthForm.vue';
+import AuthHeading from '@/Components/Auth/AuthHeading.vue';
+import LoginLayout from '@/Layouts/LoginLayout.vue';
+import { useI18n } from '@/i18n';
 
 const props = defineProps({
     email: {
@@ -18,6 +19,7 @@ const props = defineProps({
     },
 });
 
+const { t } = useI18n();
 const form = useForm({
     token: props.token,
     email: props.email,
@@ -33,72 +35,60 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Nueva contraseña" />
+    <LoginLayout>
+        <Head :title="t('ui.auth_reset_title')" />
 
-        <div class="mb-6">
-            <h1 class="font-serif text-2xl text-accent">Nueva contraseña</h1>
-            <p class="mt-1 text-sm text-ink-muted">Elige una contraseña nueva para tu cuenta.</p>
-        </div>
+        <AuthHeading :title="t('ui.auth_reset_title')" :subtitle="t('ui.auth_reset_subtitle')" />
 
-        <form @submit.prevent="submit" class="space-y-4">
-            <div>
-                <InputLabel for="email" value="Correo electrónico" />
+        <AuthForm @submit="submit">
+            <AuthField
+                id="email"
+                v-model="form.email"
+                :label="t('ui.auth_email')"
+                :placeholder="t('ui.auth_email_placeholder')"
+                type="email"
+                icon="mail"
+                autocomplete="username"
+                autofocus
+                :error="form.errors.email"
+            />
+            <AuthField
+                id="password"
+                v-model="form.password"
+                :label="t('ui.auth_password')"
+                :placeholder="t('ui.auth_reset_password_placeholder')"
+                type="password"
+                icon="lock"
+                autocomplete="new-password"
+                :error="form.errors.password"
+            />
+            <AuthField
+                id="password_confirmation"
+                v-model="form.password_confirmation"
+                :label="t('ui.auth_password_confirmation')"
+                :placeholder="t('ui.auth_reset_password_confirmation_placeholder')"
+                type="password"
+                icon="lock"
+                autocomplete="new-password"
+                :error="form.errors.password_confirmation"
+            />
 
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div>
-                <InputLabel for="password" value="Contraseña" />
-
-                <PasswordInput
-                    id="password"
-                    class="mt-1"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div>
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirmar contraseña"
-                />
-
-                <PasswordInput
-                    id="password_confirmation"
-                    class="mt-1"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
-
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
-
-            <PrimaryButton
-                class="w-full justify-center"
-                :class="{ 'opacity-50': form.processing }"
-                :disabled="form.processing"
+            <AuthButton
+                :label="t('ui.auth_reset_submit')"
+                :processing-label="t('ui.auth_reset_processing')"
+                :processing="form.processing"
             >
-                Guardar contraseña
-            </PrimaryButton>
-        </form>
-    </GuestLayout>
+                <template #icon>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2" />
+                        <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" stroke-linecap="round" />
+                    </svg>
+                </template>
+            </AuthButton>
+        </AuthForm>
+
+        <AuthFooter>
+            <Link href="/login">{{ t('ui.auth_reset_back') }}</Link>
+        </AuthFooter>
+    </LoginLayout>
 </template>

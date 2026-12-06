@@ -2460,40 +2460,46 @@ body.book-dragging .decoration-drag-source {
     overflow-y: hidden;
 }
 
-.library-shelf__decorations {
-    position: absolute;
-    inset: 18px 12px 0;
+.library-sequence-move {
+    transition: transform 180ms ease-out;
+}
+
+.library-drop-placeholder {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    min-width: 28px;
+    align-self: flex-end;
+    border: 2px dashed color-mix(in srgb, var(--color-accent) 70%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-accent-soft) 42%, transparent);
+    opacity: 0.8;
     pointer-events: none;
+    transition: width 180ms ease-out, height 180ms ease-out;
 }
 
-.library-shelf--editing .library-shelf__decorations {
-    pointer-events: auto;
-}
-
-.library-decoration {
-    position: absolute;
-    bottom: 0;
+.library-decoration--inline {
+    position: relative;
     display: flex;
-    height: calc(var(--library-shelf-height) * var(--decoration-base) * var(--decoration-scale));
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
     max-height: 100%;
-    aspect-ratio: 1;
     align-items: flex-end;
     justify-content: center;
-    transform: translateX(-50%);
+    align-self: flex-end;
     transform-origin: bottom center;
-    pointer-events: none;
-    transition: filter 200ms ease-out, outline-color 200ms ease-out;
+    transition: filter 200ms ease-out, outline-color 200ms ease-out, height 200ms ease-out;
 }
 
-.library-shelf--editing .library-decoration {
-    pointer-events: auto;
+.library-shelf--editing .library-decoration--inline {
     cursor: grab;
     touch-action: none;
 }
 
 .library-decoration__image {
-    width: 100%;
-    height: 100%;
+    width: auto !important;
+    height: 100% !important;
+    max-width: none;
     object-fit: contain;
     pointer-events: none;
     filter: drop-shadow(0 6px 6px rgba(43, 38, 32, 0.22));

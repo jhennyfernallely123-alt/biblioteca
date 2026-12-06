@@ -1,14 +1,14 @@
 <script setup>
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PasswordInput from '@/Components/PasswordInput.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import AuthButton from '@/Components/Auth/AuthButton.vue';
+import AuthField from '@/Components/Auth/AuthField.vue';
+import AuthForm from '@/Components/Auth/AuthForm.vue';
+import AuthHeading from '@/Components/Auth/AuthHeading.vue';
+import LoginLayout from '@/Layouts/LoginLayout.vue';
+import { useI18n } from '@/i18n';
 
-const form = useForm({
-    password: '',
-});
+const { t } = useI18n();
+const form = useForm({ password: '' });
 
 const submit = () => {
     form.post('/confirm-password', {
@@ -18,37 +18,36 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Confirmar contraseña" />
+    <LoginLayout>
+        <Head :title="t('ui.auth_confirm_title')" />
 
-        <div class="mb-6">
-            <h1 class="font-serif text-2xl text-accent">Confirmar contraseña</h1>
-            <p class="mt-1 text-sm text-ink-muted">
-                Esta es un área segura. Confirma tu contraseña para continuar.
-            </p>
-        </div>
+        <AuthHeading :title="t('ui.auth_confirm_title')" :subtitle="t('ui.auth_confirm_subtitle')" />
 
-        <form @submit.prevent="submit" class="space-y-4">
-            <div>
-                <InputLabel for="password" value="Contraseña" />
-                <PasswordInput
-                    id="password"
-                    class="mt-1"
-                    v-model="form.password"
-                    required
-                    autocomplete="current-password"
-                    autofocus
-                />
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
+        <AuthForm @submit="submit">
+            <AuthField
+                id="password"
+                v-model="form.password"
+                :label="t('ui.auth_password')"
+                :placeholder="t('ui.auth_password_placeholder')"
+                type="password"
+                icon="lock"
+                autocomplete="current-password"
+                autofocus
+                :error="form.errors.password"
+            />
 
-            <PrimaryButton
-                class="w-full justify-center"
-                :class="{ 'opacity-50': form.processing }"
-                :disabled="form.processing"
+            <AuthButton
+                :label="t('ui.auth_confirm_submit')"
+                :processing-label="t('ui.auth_confirm_processing')"
+                :processing="form.processing"
             >
-                Confirmar
-            </PrimaryButton>
-        </form>
-    </GuestLayout>
+                <template #icon>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2" />
+                        <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" stroke-linecap="round" />
+                    </svg>
+                </template>
+            </AuthButton>
+        </AuthForm>
+    </LoginLayout>
 </template>

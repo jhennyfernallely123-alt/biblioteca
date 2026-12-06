@@ -4,13 +4,30 @@ import ArcaneStars from '@/Components/ArcaneStars.vue';
 import ThemeSync from '@/Components/ThemeSync.vue';
 import { useI18n } from '@/i18n';
 
+defineProps({
+    compact: {
+        type: Boolean,
+        default: false,
+    },
+    notification: {
+        type: Boolean,
+        default: false,
+    },
+});
+
 const page = usePage();
 const { t } = useI18n();
 const logoUrl = '/logo.png';
 </script>
 
 <template>
-    <div class="bookjhestic-login">
+    <div
+        class="bookjhestic-login"
+        :class="{
+            'bookjhestic-login--compact': compact,
+            'bookjhestic-login--notification': notification,
+        }"
+    >
         <ThemeSync />
         <ArcaneStars class="bookjhestic-login__stars" />
 
@@ -60,8 +77,9 @@ const logoUrl = '/logo.png';
     grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
     min-height: 100vh;
     min-height: 100svh;
+    min-height: 100dvh;
     width: 100%;
-    overflow: clip;
+    overflow-x: clip;
     color: var(--login-text);
     background:
         radial-gradient(ellipse at 15% 80%, color-mix(in srgb, var(--login-glow) 32%, transparent), transparent 46%),
@@ -191,6 +209,7 @@ const logoUrl = '/logo.png';
 }
 
 .bookjhestic-login__form-inner { width: min(100%, 500px); animation: login-appear .7s ease-out both; }
+.bookjhestic-login--compact .bookjhestic-login__form-inner { width: min(100%, 440px); margin-block: auto; }
 .bookjhestic-login__flash { margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid var(--login-gold); border-radius: 10px; background: var(--login-deep); color: var(--login-text); }
 
 @keyframes login-appear { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
@@ -212,6 +231,24 @@ const logoUrl = '/logo.png';
     .bookjhestic-login__brand-image { aspect-ratio: 1.55; }
     .bookjhestic-login__form-side { padding: 1rem 1.25rem 3rem; }
     .bookjhestic-login__hanging--two, .bookjhestic-login__hanging--three { display: none; }
+}
+
+@media (min-width: 901px) and (max-height: 900px) {
+    .bookjhestic-login__brand-card { width: min(100%, 560px); }
+    .bookjhestic-login--compact .bookjhestic-login__brand-side,
+    .bookjhestic-login--compact .bookjhestic-login__form-side { padding-block: .75rem; }
+}
+
+@media (min-width: 901px) {
+    .bookjhestic-login--notification .bookjhestic-login__form-side { padding-block: .75rem; }
+}
+
+@media (min-width: 901px) and (max-height: 780px) {
+    .bookjhestic-login__brand-card { width: min(100%, 500px); }
+}
+
+@media (min-width: 901px) and (max-height: 740px) {
+    .bookjhestic-login__brand-card { width: min(100%, 440px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

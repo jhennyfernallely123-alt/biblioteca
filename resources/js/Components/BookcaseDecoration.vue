@@ -15,7 +15,7 @@ const { t } = useI18n();
 const name = computed(() => t(`ui.decoration_${props.decoration.kind}`));
 
 function remove() {
-    router.delete(`/decorations/${props.decoration.id}`, {
+    router.patch(`/decorations/${props.decoration.id}/unplace`, {}, {
         preserveScroll: true,
         preserveState: true,
     });

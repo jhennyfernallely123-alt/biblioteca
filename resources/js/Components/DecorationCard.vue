@@ -8,10 +8,14 @@ defineProps({
     name: { type: String, required: true },
     tone: { type: String, required: true },
     placedCount: { type: Number, default: 0 },
+    availableCount: { type: Number, default: 0 },
+    placedId: { type: Number, default: null },
+    inventoryId: { type: Number, default: null },
+    canObtain: { type: Boolean, default: false },
     adding: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['add', 'remove']);
+const emit = defineEmits(['add', 'unplace', 'delete']);
 const { t } = useI18n();
 </script>
 
@@ -43,28 +47,61 @@ const { t } = useI18n();
                 {{ name }}
             </h3>
 
-            <button
-                v-if="placedCount"
-                type="button"
-                class="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-pill border border-danger/50 px-3 py-2.5 text-xs font-semibold text-danger transition duration-200 hover:bg-danger/10 motion-reduce:transition-none"
-                :data-decoration-remove="kind"
-                @click="emit('remove', kind)"
+            <p
+                v-if="placedCount || availableCount"
+                class="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 px-2 text-center text-[11px] font-medium text-ink-muted"
             >
-                <NavIcon name="trash" :size="14" />
-                {{ t('ui.decoration_remove_button') }}
-            </button>
+                <span v-if="placedCount">{{ t('ui.decoration_placed_count', { count: placedCount }) }}</span>
+                <span v-if="availableCount">{{ t('ui.decoration_available_count', { count: availableCount }) }}</span>
+            </p>
 
-            <button
-                v-else
-                type="button"
-                class="mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-pill bg-accent px-3 py-2.5 text-xs font-semibold text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
-                :disabled="adding"
-                :data-decoration-add="kind"
-                @click="emit('add', kind)"
-            >
-                <NavIcon name="plus" :size="14" />
-                {{ t('ui.decoration_add') }}
-            </button>
+            <div class="mt-auto flex flex-col gap-1.5 px-1 pt-3">
+                <button
+                    v-if="canObtain"
+                    type="button"
+                    class="inline-flex w-full items-center justify-center gap-1.5 rounded-pill bg-accent px-3 py-2.5 text-xs font-semibold text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
+                    :disabled="adding"
+                    :data-decoration-add="kind"
+                    @click="emit('add', kind)"
+                >
+                    <NavIcon name="plus" :size="14" />
+                    {{ t('ui.decoration_add') }}
+                </button>
+
+                <button
+                    v-if="availableCount"
+                    type="button"
+                    class="inline-flex w-full items-center justify-center gap-1.5 rounded-pill bg-accent px-3 py-2.5 text-xs font-semibold text-on-accent shadow-glow-accent transition duration-200 hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
+                    :disabled="adding"
+                    :data-decoration-place="kind"
+                    @click="emit('add', kind)"
+                >
+                    <NavIcon name="plus" :size="14" />
+                    {{ t('ui.decoration_place') }}
+                </button>
+
+                <button
+                    v-if="placedCount"
+                    type="button"
+                    class="inline-flex w-full items-center justify-center gap-1.5 rounded-pill border border-accent/50 px-3 py-2.5 text-xs font-semibold text-accent transition duration-200 hover:bg-accent/10 motion-reduce:transition-none"
+                    :data-decoration-unplace="placedId"
+                    @click="emit('unplace', placedId)"
+                >
+                    <NavIcon name="reset" :size="14" />
+                    {{ t('ui.decoration_unplace') }}
+                </button>
+
+                <button
+                    v-if="inventoryId"
+                    type="button"
+                    class="inline-flex w-full items-center justify-center gap-1.5 rounded-pill border border-danger/50 px-3 py-2.5 text-xs font-semibold text-danger transition duration-200 hover:bg-danger/10 motion-reduce:transition-none"
+                    :data-decoration-permanent-delete="inventoryId"
+                    @click="emit('delete', inventoryId)"
+                >
+                    <NavIcon name="trash" :size="14" />
+                    {{ t('ui.decoration_permanent_delete') }}
+                </button>
+            </div>
         </div>
     </article>
 </template>

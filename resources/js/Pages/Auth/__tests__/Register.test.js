@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
     post: vi.fn(),
     reset: vi.fn(),
-    page: { props: { socialProviders: { google: false, facebook: false }, flash: {} } },
+    page: { props: { socialProviders: { google: false }, flash: {} } },
 }));
 
 vi.mock('@inertiajs/vue3', () => ({
@@ -34,12 +34,15 @@ vi.mock('@inertiajs/vue3', () => ({
 import Register from '../Register.vue';
 
 describe('Register', () => {
-    it('muestra nombre, apodo, correo y los proveedores deshabilitados', () => {
+    it('muestra el formulario y centra Google sin mostrar Facebook', () => {
         const wrapper = mount(Register);
 
         expect(wrapper.text()).toContain('Crear cuenta');
         expect(wrapper.find('#name').exists()).toBe(true);
         expect(wrapper.find('#nickname').exists()).toBe(true);
-        expect(wrapper.text()).toContain('Próximamente');
+        expect(wrapper.text()).toContain('PRÓXIMAMENTE');
+        expect(wrapper.find('a[href="/auth/facebook/redirect"]').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('Facebook');
+        expect(wrapper.find('.social-login-buttons__item--single').exists()).toBe(true);
     });
 });

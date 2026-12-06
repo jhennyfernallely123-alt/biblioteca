@@ -42,7 +42,6 @@ class HandleInertiaRequests extends Middleware
             'translations' => app(CatalogService::class)->ui($locale),
             'socialProviders' => [
                 'google' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
-                'facebook' => filled(config('services.facebook.client_id')) && filled(config('services.facebook.client_secret')),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

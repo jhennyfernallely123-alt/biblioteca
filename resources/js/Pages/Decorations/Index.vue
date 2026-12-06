@@ -6,7 +6,10 @@ import { useI18n } from '@/i18n';
 
 defineProps({
     decorations: { type: Array, default: () => [] },
-    isMaster: { type: Boolean, default: false },
+    activeSeasonKeys: { type: Array, default: () => [] },
+    seasonalKinds: { type: Array, default: () => [] },
+    inactiveSeasonalKinds: { type: Array, default: () => [] },
+    secondsUntilSeasonChange: { type: Number, default: 0 },
 });
 
 const { t } = useI18n();
@@ -30,7 +33,13 @@ const { t } = useI18n();
                 </div>
             </header>
 
-            <DecorationCatalog :decorations="decorations" :is-master="isMaster" />
+            <DecorationCatalog
+                :decorations="decorations"
+                :active-season-keys="activeSeasonKeys"
+                :seasonal-kinds="seasonalKinds"
+                :inactive-seasonal-kinds="inactiveSeasonalKinds"
+                :seconds-until-season-change="secondsUntilSeasonChange"
+            />
         </div>
     </AuthenticatedLayout>
 </template>

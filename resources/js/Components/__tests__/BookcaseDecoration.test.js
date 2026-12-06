@@ -6,7 +6,7 @@ import BookcaseDecoration from '../BookcaseDecoration.vue';
 vi.mock('@inertiajs/vue3', async (importOriginal) => {
     const original = await importOriginal();
 
-    return { ...original, router: { delete: vi.fn() } };
+    return { ...original, router: { patch: vi.fn(), delete: vi.fn() } };
 });
 
 function makeDecoration(overrides = {}) {
@@ -48,15 +48,16 @@ describe('BookcaseDecoration', () => {
         expect(classes).not.toContain('hidden');
     });
 
-    it('quita el objeto con la ×', async () => {
+    it('devuelve el objeto al inventario con la ×', async () => {
         const wrapper = mount(BookcaseDecoration, { props: { decoration: makeDecoration() } });
 
         await wrapper.find('[data-decoration-remove]').trigger('click');
 
-        expect(router.delete).toHaveBeenCalledWith('/decorations/9', {
+        expect(router.patch).toHaveBeenCalledWith('/decorations/9/unplace', {}, {
             preserveScroll: true,
             preserveState: true,
         });
+        expect(router.delete).not.toHaveBeenCalled();
     });
 
     it('no deja que la × arranque el arrastre', async () => {

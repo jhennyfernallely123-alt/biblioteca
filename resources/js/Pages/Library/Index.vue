@@ -1,13 +1,18 @@
 <script setup>
 import { Head, router } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import BookcaseBand from '@/Components/BookcaseBand.vue';
 import BookDragGhost from '@/Components/BookDragGhost.vue';
+import DecorationDragGhost from '@/Components/DecorationDragGhost.vue';
+import DecorationToolbar from '@/Components/DecorationToolbar.vue';
 import NavIcon from '@/Components/NavIcon.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { useI18n } from '@/i18n';
-import { buildBands, insertBookInBand, visualDropTarget } from '@/bookcaseBands';
+import { buildBands } from '@/bookcaseBands';
+import { ITEM_GAP, bookWidth } from '@/bookDimensions';
+import { decorationAsset } from '@/decorations';
 import { decorationBaseSize } from '@/decorationSizes';
+import { fitBandsToWidth, normalizeMixedBands, reorderMixedItems } from '@/shelfSequence';
 import { useLibraryDrag } from '@/useLibraryDrag';
 
 const props = defineProps({
@@ -19,15 +24,41 @@ const { t } = useI18n();
 
 const localBooks = ref(props.books.map((book) => ({ ...book })));
 const localDecorations = ref(props.decorations.map((decoration) => ({ ...decoration })));
+const bookcaseElement = ref(null);
+const availableWidth = ref(0);
+const shelfHeight = ref(260);
+const aspectByAsset = ref({});
 const editMode = ref(false);
 const selectedId = ref(null);
-const selectedSnapshot = ref(null);
-const draggingDecorationId = ref(null);
+const scaleSnapshot = ref(null);
 const notice = ref(null);
 let noticeTimer = null;
-let decorationDrag = null;
+let toolbarTimer = null;
+let resizeObserver = null;
 
-const bands = computed(() => buildBands(localBooks.value, localDecorations.value));
+const desktopViewport = () => typeof window !== 'undefined' && window.innerWidth >= 1024;
+
+function widthForBook(book) {
+    return bookWidth(book, { desktop: desktopViewport() });
+}
+
+function widthForDecoration(decoration) {
+    const asset = decorationAsset(decoration.kind);
+    const aspect = aspectByAsset.value[asset] ?? (asset.endsWith('.svg') ? 1 : 0.8);
+
+    return decorationBaseSize(decoration.kind) * (decoration.scale ?? 1) * shelfHeight.value * aspect;
+}
+
+const storedBands = computed(() => buildBands(localBooks.value, localDecorations.value));
+const bands = computed(() =>
+    fitBandsToWidth(
+        storedBands.value,
+        availableWidth.value,
+        widthForBook,
+        widthForDecoration,
+        ITEM_GAP
+    )
+);
 const visibleBands = computed(() => bands.value);
 const selectedDecoration = computed(
     () => localDecorations.value.find((decoration) => decoration.id === selectedId.value) ?? null
@@ -38,8 +69,10 @@ const shelfOptions = computed(() =>
         label: t('ui.library_shelf_number', { number: index + 1 }),
     }))
 );
-const selectedPosition = computed(() => Math.round(selectedDecoration.value?.x ?? 50));
 const selectedScale = computed(() => Math.round((selectedDecoration.value?.scale ?? 1) * 100));
+const toolbarStyle = ref({});
+const toolbarArrowStyle = ref({});
+const toolbarPlacement = ref('above');
 
 watch(
     () => props.books,
@@ -50,13 +83,21 @@ watch(
 );
 
 watch(
+    visibleBands,
+    async () => {
+        await nextTick();
+        measureBookcase();
+    },
+    { flush: 'post' }
+);
+
+watch(
     () => props.decorations,
     (decorations) => {
         localDecorations.value = (decorations ?? []).map((decoration) => ({ ...decoration }));
 
         if (selectedId.value && !selectedDecoration.value) {
             selectedId.value = null;
-            selectedSnapshot.value = null;
         }
     },
     { deep: true }
@@ -70,22 +111,90 @@ function showNotice(type, text) {
     }, 4000);
 }
 
-function moveBook(book, insertion) {
-    const band = visibleBands.value.find((item) => item.id === insertion?.shelfId);
-
-    if (!band) {
+function measureBookcase() {
+    if (!bookcaseElement.value) {
         return;
     }
 
-    const target = visualDropTarget(band, insertion, localBooks.value, book.id);
-    const snapshot = localBooks.value;
-    localBooks.value = insertBookInBand(localBooks.value, book, target.band, target.position);
+    const row = bookcaseElement.value.querySelector('.library-shelf__books');
+    const interior = bookcaseElement.value.querySelector('[data-shelf-interior]');
+    const width = row?.clientWidth ?? Math.max(0, (interior?.clientWidth ?? 0) - 24);
+    const height = row?.clientHeight ?? interior?.clientHeight ?? 260;
+
+    if (availableWidth.value !== width) {
+        availableWidth.value = width;
+    }
+
+    if (shelfHeight.value !== height) {
+        shelfHeight.value = height;
+    }
+}
+
+async function loadDecorationAspectMap() {
+    try {
+        const response = await fetch('/assets/decorations/illustrated/manifest.json');
+
+        if (!response.ok) {
+            return;
+        }
+
+        const manifest = await response.json();
+        aspectByAsset.value = Object.fromEntries(
+            manifest
+                .filter((item) => item.width > 0 && item.height > 0)
+                .map((item) => [item.file, item.width / item.height])
+        );
+    } catch {
+        aspectByAsset.value = {};
+    }
+}
+
+onMounted(() => {
+    measureBookcase();
+    loadDecorationAspectMap();
+
+    if (typeof ResizeObserver === 'function' && bookcaseElement.value) {
+        resizeObserver = new ResizeObserver(measureBookcase);
+        resizeObserver.observe(bookcaseElement.value);
+    }
+
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('scroll', updateToolbarPosition, true);
+    document.addEventListener('click', onDocumentClick);
+    refreshToolbar();
+});
+
+function persistMixedSequence(dragged, bandId, insertion) {
+    if (!insertion) {
+        return;
+    }
+
+    const snapshotBooks = localBooks.value;
+    const snapshotDecorations = localDecorations.value;
+    const movingKey = `${dragged.type === 'book' ? 'b' : 'd'}${dragged.item.id}`;
+    const reordered = reorderMixedItems(
+        visibleBands.value,
+        movingKey,
+        bandId,
+        insertion.targetKey,
+        insertion.position
+    );
+    const normalized = normalizeMixedBands(
+        fitBandsToWidth(reordered, availableWidth.value, widthForBook, widthForDecoration, ITEM_GAP)
+    );
+
+    if (normalized.payload.length === 0) {
+        return;
+    }
+
+    localBooks.value = normalized.books;
+    localDecorations.value = normalized.decorations;
 
     let settled = false;
 
     router.patch(
-        '/bookcase/move',
-        { book_id: book.id, band: target.band, position: target.position },
+        '/bookcase/sequence',
+        { items: normalized.payload },
         {
             preserveScroll: true,
             preserveState: true,
@@ -94,23 +203,30 @@ function moveBook(book, insertion) {
             },
             onError: () => {
                 settled = true;
-                localBooks.value = snapshot;
-                showNotice('error', t('ui.book_move_error'));
+                localBooks.value = snapshotBooks;
+                localDecorations.value = snapshotDecorations;
+                showNotice('error', dragged.type === 'book' ? t('ui.book_move_error') : t('ui.decoration_move_error'));
             },
             onFinish: () => {
                 if (settled) {
                     return;
                 }
 
-                localBooks.value = snapshot;
-                showNotice('error', t('ui.book_move_error'));
+                localBooks.value = snapshotBooks;
+                localDecorations.value = snapshotDecorations;
+                showNotice('error', dragged.type === 'book' ? t('ui.book_move_error') : t('ui.decoration_move_error'));
             },
         }
     );
 }
 
+function handleDrop(dragged, bandId, insertion) {
+    persistMixedSequence(dragged, bandId, insertion);
+}
+
 const {
     draggedItem,
+    dragSize,
     dragMode,
     pointer,
     isDragging,
@@ -120,95 +236,108 @@ const {
     onTouchStart,
     onContextMenu,
     onClickCapture,
-} = useLibraryDrag(() => visibleBands.value, (dragged, bandId, payload) => {
-    if (dragged.type === 'book') {
-        moveBook(dragged.item, payload);
+} = useLibraryDrag(() => visibleBands.value, handleDrop, {
+    virtual: true,
+    enabled: () => editMode.value,
+});
+
+const toolbarVisible = computed(() => editMode.value && selectedDecoration.value !== null && !isDragging.value);
+
+function updateToolbarPosition() {
+    if (!toolbarVisible.value || typeof window === 'undefined') {
+        return;
     }
-}, { virtual: true, decorations: false });
+
+    const element = bookcaseElement.value?.querySelector(`[data-decoration-id="${selectedId.value}"]`);
+    const toolbar = document.querySelector('[data-decoration-toolbar]');
+
+    if (!element || !toolbar) {
+        return;
+    }
+
+    const rect = element.getBoundingClientRect();
+
+    if (window.innerWidth < 640) {
+        toolbarPlacement.value = 'bottom';
+        toolbarStyle.value = { left: '12px', right: '12px', top: 'auto', bottom: '12px' };
+        toolbarArrowStyle.value = {};
+
+        return;
+    }
+
+    const toolbarRect = toolbar.getBoundingClientRect();
+    const gap = 14;
+    const margin = 12;
+    const above = rect.top - toolbarRect.height - gap >= margin;
+
+    toolbarPlacement.value = above ? 'above' : 'below';
+
+    const mainRect = document.querySelector('main')?.getBoundingClientRect();
+    const leftBoundary = Math.max(margin, mainRect?.left ?? margin);
+    const rightBoundary = Math.min(window.innerWidth - margin, mainRect?.right ?? window.innerWidth - margin);
+    const centered = rect.left + rect.width / 2 - toolbarRect.width / 2;
+    const left = Math.max(leftBoundary, Math.min(centered, rightBoundary - toolbarRect.width));
+    const wantedTop = above ? rect.top - toolbarRect.height - gap : rect.bottom + gap;
+    const top = Math.max(margin, Math.min(wantedTop, window.innerHeight - toolbarRect.height - margin));
+
+    toolbarStyle.value = { left: `${left}px`, top: `${top}px` };
+    toolbarArrowStyle.value = {
+        left: `${Math.max(16, Math.min(rect.left + rect.width / 2 - left, toolbarRect.width - 16))}px`,
+    };
+}
+
+async function refreshToolbar() {
+    await nextTick();
+    updateToolbarPosition();
+    window.clearTimeout(toolbarTimer);
+    toolbarTimer = window.setTimeout(updateToolbarPosition, 220);
+}
+
+function onViewportChange() {
+    measureBookcase();
+    updateToolbarPosition();
+}
+
+function onDocumentClick(event) {
+    if (!toolbarVisible.value || isDragging.value) {
+        return;
+    }
+
+    if (event.target.closest?.('[data-decoration-toolbar], [data-decoration-id]')) {
+        return;
+    }
+
+    selectedId.value = null;
+}
+
+watch(
+    [selectedId, editMode, isDragging, selectedScale, visibleBands],
+    refreshToolbar,
+    { flush: 'post' }
+);
 
 function toggleEditMode() {
     editMode.value = !editMode.value;
-
-    if (!editMode.value) {
-        selectedId.value = null;
-        selectedSnapshot.value = null;
-        cleanupDecorationDrag();
-    }
+    selectedId.value = null;
 }
 
 function selectDecoration(decoration) {
     selectedId.value = decoration.id;
-    selectedSnapshot.value = {
-        band: decoration.band ?? 0,
-        x: decoration.x ?? 50,
-        scale: decoration.scale ?? 1,
-    };
 }
 
-function updateDecoration(decoration, patch) {
-    Object.assign(decoration, patch);
-}
-
-function persistDecoration(decoration, snapshot) {
-    const previous = snapshot ?? {
-        band: decoration.band ?? 0,
-        x: decoration.x ?? 50,
-        scale: decoration.scale ?? 1,
-    };
-
+function persistDecoration(decoration, scale, previous = decoration.scale ?? 1) {
     router.patch(
         `/decorations/${decoration.id}`,
-        {
-            band: decoration.band ?? 0,
-            x: decoration.x ?? 50,
-            scale: decoration.scale ?? 1,
-        },
+        { scale },
         {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => {
-                if (selectedId.value === decoration.id) {
-                    selectedSnapshot.value = {
-                        band: decoration.band ?? 0,
-                        x: decoration.x ?? 50,
-                        scale: decoration.scale ?? 1,
-                    };
-                }
-            },
             onError: () => {
-                Object.assign(decoration, previous);
+                decoration.scale = previous;
                 showNotice('error', t('ui.decoration_move_error'));
             },
         }
     );
-}
-
-function updateSelected(patch) {
-    if (selectedDecoration.value) {
-        updateDecoration(selectedDecoration.value, patch);
-    }
-}
-
-function saveSelected() {
-    if (selectedDecoration.value) {
-        persistDecoration(selectedDecoration.value, selectedSnapshot.value);
-    }
-}
-
-function commitSelected(patch) {
-    if (!selectedDecoration.value) {
-        return;
-    }
-
-    const decoration = selectedDecoration.value;
-    const snapshot = {
-        band: decoration.band ?? 0,
-        x: decoration.x ?? 50,
-        scale: decoration.scale ?? 1,
-    };
-
-    updateDecoration(decoration, patch);
-    persistDecoration(decoration, snapshot);
 }
 
 function changeScale(delta) {
@@ -216,8 +345,32 @@ function changeScale(delta) {
         return;
     }
 
-    const scale = Math.min(1.6, Math.max(0.6, (selectedDecoration.value.scale ?? 1) + delta));
-    commitSelected({ scale: Number(scale.toFixed(2)) });
+    const decoration = selectedDecoration.value;
+    const previous = decoration.scale ?? 1;
+    const scale = Math.min(1.6, Math.max(0.6, previous + delta));
+    decoration.scale = Number(scale.toFixed(2));
+    persistDecoration(decoration, decoration.scale, previous);
+}
+
+function captureScaleSnapshot() {
+    scaleSnapshot.value = selectedDecoration.value?.scale ?? 1;
+}
+
+function previewScale(value) {
+    if (selectedDecoration.value) {
+        selectedDecoration.value.scale = value;
+    }
+}
+
+function savePreviewedScale() {
+    if (!selectedDecoration.value) {
+        return;
+    }
+
+    const decoration = selectedDecoration.value;
+    const previous = scaleSnapshot.value ?? decoration.scale ?? 1;
+    persistDecoration(decoration, decoration.scale ?? 1, previous);
+    scaleSnapshot.value = decoration.scale ?? 1;
 }
 
 function moveSelectedToBand(bandId) {
@@ -225,11 +378,38 @@ function moveSelectedToBand(bandId) {
         return;
     }
 
-    commitSelected({ band: bandId });
+    const band = visibleBands.value.find((item) => item.id === bandId);
+
+    if (!band) {
+        return;
+    }
+
+    const key = `d${selectedDecoration.value.id}`;
+    const items = (band.items ?? []).filter((item) => item.key !== key);
+    const lastItem = items.at(-1) ?? null;
+
+    persistMixedSequence(
+        { type: 'decoration', item: selectedDecoration.value },
+        bandId,
+        { shelfId: bandId, targetKey: lastItem?.key ?? null, position: 'after' }
+    );
+
+    refreshToolbar().then(() => {
+        bookcaseElement.value
+            ?.querySelector(`[data-decoration-id="${selectedId.value}"]`)
+            ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
 }
 
 function resetSelected() {
-    commitSelected({ x: 50, scale: 1 });
+    if (!selectedDecoration.value) {
+        return;
+    }
+
+    const decoration = selectedDecoration.value;
+    const previous = decoration.scale ?? 1;
+    decoration.scale = 1;
+    persistDecoration(decoration, 1, previous);
 }
 
 function removeSelected() {
@@ -239,144 +419,23 @@ function removeSelected() {
 
     const id = selectedDecoration.value.id;
 
-    router.delete(`/decorations/${id}`, {
+    router.patch(`/decorations/${id}/unplace`, {}, {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => {
             localDecorations.value = localDecorations.value.filter((decoration) => decoration.id !== id);
             selectedId.value = null;
-            selectedSnapshot.value = null;
         },
     });
-}
-
-function onDecorationPointerDown(decoration, event) {
-    if (!editMode.value) {
-        return;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-    selectDecoration(decoration);
-    cleanupDecorationDrag();
-
-    decorationDrag = {
-        id: decoration.id,
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        moved: false,
-        origin: {
-            band: decoration.band ?? 0,
-            x: decoration.x ?? 50,
-            scale: decoration.scale ?? 1,
-        },
-    };
-
-    window.addEventListener('pointermove', onDecorationPointerMove, { passive: false });
-    window.addEventListener('pointerup', onDecorationPointerUp);
-    window.addEventListener('pointercancel', onDecorationPointerCancel);
-}
-
-function onDecorationPointerMove(event) {
-    if (!decorationDrag || event.pointerId !== decorationDrag.pointerId) {
-        return;
-    }
-
-    const distance = Math.hypot(
-        event.clientX - decorationDrag.startX,
-        event.clientY - decorationDrag.startY
-    );
-
-    if (!decorationDrag.moved && distance < 4) {
-        return;
-    }
-
-    if (!decorationDrag.moved) {
-        decorationDrag.moved = true;
-        draggingDecorationId.value = decorationDrag.id;
-        document.body.classList.add('decoration-dragging');
-    }
-
-    event.preventDefault();
-
-    const shelf = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-shelf-id]');
-    const interior = shelf?.querySelector('[data-shelf-interior]');
-
-    if (!shelf || !interior) {
-        return;
-    }
-
-    const rect = interior.getBoundingClientRect();
-    const decoration = localDecorations.value.find((item) => item.id === decorationDrag.id);
-
-    if (!decoration) {
-        return;
-    }
-
-    const objectSize = decorationBaseSize(decoration.kind)
-        * (decoration.scale ?? 1)
-        * rect.height;
-    const usableWidth = Math.max(1, rect.width - 24);
-    const halfPercent = (objectSize / 2 / usableWidth) * 100;
-    const x = halfPercent >= 50
-        ? 50
-        : Math.min(100 - halfPercent, Math.max(halfPercent, ((event.clientX - rect.left - 12) / usableWidth) * 100));
-
-    updateDecoration(decoration, {
-        band: Number(shelf.dataset.shelfId),
-        x: Number(x.toFixed(2)),
-    });
-}
-
-function onDecorationPointerUp(event) {
-    if (!decorationDrag || event.pointerId !== decorationDrag.pointerId) {
-        return;
-    }
-
-    const { id, moved, origin } = decorationDrag;
-    cleanupDecorationDrag();
-
-    if (!moved) {
-        return;
-    }
-
-    const decoration = localDecorations.value.find((item) => item.id === id);
-
-    if (decoration) {
-        persistDecoration(decoration, origin);
-    }
-}
-
-function onDecorationPointerCancel(event) {
-    if (!decorationDrag || event.pointerId !== decorationDrag.pointerId) {
-        return;
-    }
-
-    const decoration = localDecorations.value.find((item) => item.id === decorationDrag.id);
-
-    if (decoration) {
-        Object.assign(decoration, decorationDrag.origin);
-    }
-
-    cleanupDecorationDrag();
-}
-
-function cleanupDecorationDrag() {
-    if (decorationDrag) {
-        window.removeEventListener('pointermove', onDecorationPointerMove);
-        window.removeEventListener('pointerup', onDecorationPointerUp);
-        window.removeEventListener('pointercancel', onDecorationPointerCancel);
-    }
-
-    decorationDrag = null;
-    draggingDecorationId.value = null;
-    document.body.classList.remove('decoration-dragging');
 }
 
 onBeforeUnmount(() => {
     window.clearTimeout(noticeTimer);
-    cleanupDecorationDrag();
+    window.clearTimeout(toolbarTimer);
+    window.removeEventListener('resize', onViewportChange);
+    window.removeEventListener('scroll', updateToolbarPosition, true);
+    document.removeEventListener('click', onDocumentClick);
+    resizeObserver?.disconnect();
 });
 </script>
 
@@ -399,7 +458,7 @@ onBeforeUnmount(() => {
                     class="inline-flex items-center gap-2 self-start rounded-pill border px-4 py-2.5 text-sm font-medium transition duration-200 motion-reduce:transition-none sm:self-auto"
                     :class="
                         editMode
-                            ? 'border-accent bg-accent text-on-accent shadow-glow-accent'
+                            ? 'fixed bottom-[190px] right-3 z-[60] border-accent bg-accent text-on-accent shadow-glow-accent sm:bottom-auto sm:right-5 sm:top-5'
                             : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'
                     "
                     :aria-pressed="editMode"
@@ -412,6 +471,7 @@ onBeforeUnmount(() => {
 
             <section class="space-y-3">
                 <div
+                    ref="bookcaseElement"
                     class="shelf-case shelf-case--module library-case"
                     aria-describedby="bookcase-drag-hint"
                     @pointerdown="onPointerDown"
@@ -426,141 +486,52 @@ onBeforeUnmount(() => {
                         :band="band"
                         :edit-mode="editMode"
                         :selected-decoration-id="selectedId"
-                        :dragging-decoration-id="draggingDecorationId"
+                        :dragging-decoration-id="draggedItem?.type === 'decoration' ? draggedItem.item.id : null"
                         :drag-active="isDragging"
                         :drop-target-id="dropTargetId"
                         :dragging-book-id="draggedItem?.type === 'book' ? draggedItem.item.id : null"
+                        :dragged-width="dragSize.width"
+                        :dragged-height="dragSize.height"
                         :insertion="insertion"
-                        @decoration-pointerdown="onDecorationPointerDown"
+                        @decoration-pointerdown="selectDecoration"
                     />
                 </div>
 
-                <div
-                    v-if="editMode"
-                    class="rounded-boutique border border-edge/60 bg-surface p-4 shadow-boutique-soft sm:p-5"
-                    data-library-edit-panel
-                >
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-dorado">
-                                {{ t('ui.library_personalize_label') }}
-                            </p>
-                            <h2 class="mt-1 font-serif text-xl text-heading">
-                                {{ selectedDecoration ? t(`ui.decoration_${selectedDecoration.kind}`) : t('ui.library_select_decoration') }}
-                            </h2>
-                        </div>
-                        <p v-if="selectedDecoration" class="text-xs text-ink-muted">
-                            {{ t('ui.library_selected_decoration') }}
-                        </p>
-                    </div>
-
-                    <template v-if="selectedDecoration">
-                        <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                            <label class="block">
-                                <span class="flex items-center justify-between text-xs font-medium text-ink-muted">
-                                    {{ t('ui.library_horizontal_position') }}
-                                    <span>{{ selectedPosition }}%</span>
-                                </span>
-                                <input
-                                    :value="selectedPosition"
-                                    type="range"
-                                    min="2"
-                                    max="98"
-                                    step="1"
-                                    class="mt-2 w-full accent-accent"
-                                    @input="updateSelected({ x: Number($event.target.value) })"
-                                    @change="saveSelected"
-                                >
-                            </label>
-
-                            <label class="block">
-                                <span class="flex items-center justify-between text-xs font-medium text-ink-muted">
-                                    {{ t('ui.library_decoration_size') }}
-                                    <span>{{ selectedScale }}%</span>
-                                </span>
-                                <input
-                                    :value="selectedScale"
-                                    type="range"
-                                    min="60"
-                                    max="160"
-                                    step="5"
-                                    class="mt-2 w-full accent-accent"
-                                    @input="updateSelected({ scale: Number($event.target.value) / 100 })"
-                                    @change="saveSelected"
-                                >
-                            </label>
-                        </div>
-
-                        <div class="mt-4 flex flex-wrap items-end gap-3">
-                            <div>
-                                <p class="mb-2 text-xs font-medium text-ink-muted">{{ t('ui.library_location') }}</p>
-                                <div class="flex flex-wrap gap-2">
-                                    <button
-                                        v-for="shelf in shelfOptions"
-                                        :key="shelf.id"
-                                        type="button"
-                                        class="rounded-pill border px-3 py-1.5 text-xs font-medium transition duration-200 motion-reduce:transition-none"
-                                        :class="
-                                            selectedDecoration.band === shelf.id
-                                                ? 'border-accent bg-accent text-on-accent'
-                                                : 'border-edge bg-surface text-ink-muted hover:border-accent hover:text-accent'
-                                        "
-                                        @click="moveSelectedToBand(shelf.id)"
-                                    >
-                                        {{ shelf.label }}
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="ml-auto flex flex-wrap items-center gap-2">
-                                <button
-                                    type="button"
-                                    class="flex h-9 w-9 items-center justify-center rounded-full border border-edge text-lg text-ink-muted transition duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
-                                    :aria-label="t('ui.library_decrease_size')"
-                                    :title="t('ui.library_decrease_size')"
-                                    @click="changeScale(-0.05)"
-                                >
-                                    −
-                                </button>
-                                <button
-                                    type="button"
-                                    class="flex h-9 w-9 items-center justify-center rounded-full border border-edge text-lg text-ink-muted transition duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
-                                    :aria-label="t('ui.library_increase_size')"
-                                    :title="t('ui.library_increase_size')"
-                                    @click="changeScale(0.05)"
-                                >
-                                    +
-                                </button>
-                                <button
-                                    type="button"
-                                    class="rounded-pill border border-edge px-3.5 py-2 text-xs font-medium text-ink-muted transition duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
-                                    @click="resetSelected"
-                                >
-                                    {{ t('ui.library_reset_position') }}
-                                </button>
-                                <button
-                                    type="button"
-                                    class="inline-flex items-center gap-1.5 rounded-pill border border-danger/50 px-3.5 py-2 text-xs font-semibold text-danger transition duration-200 hover:bg-danger/10 motion-reduce:transition-none"
-                                    @click="removeSelected"
-                                >
-                                    <NavIcon name="trash" :size="14" />
-                                    {{ t('ui.decoration_remove_button') }}
-                                </button>
-                            </div>
-                        </div>
-                    </template>
-
-                    <p v-else class="mt-2 text-sm text-ink-muted">
-                        {{ t('ui.library_select_decoration_help') }}
-                    </p>
-                </div>
             </section>
         </div>
+
+        <DecorationToolbar
+            v-if="toolbarVisible"
+            :decoration="selectedDecoration"
+            :scale="selectedScale"
+            :shelf-options="shelfOptions"
+            :current-band="selectedDecoration?.band"
+            :placement="toolbarPlacement"
+            :position-style="toolbarStyle"
+            :arrow-style="toolbarArrowStyle"
+            @close="selectedId = null"
+            @decrease="changeScale(-0.05)"
+            @increase="changeScale(0.05)"
+            @capture-scale="captureScaleSnapshot"
+            @preview-scale="previewScale"
+            @save-scale="savePreviewedScale"
+            @reset="resetSelected"
+            @remove="removeSelected"
+            @move="moveSelectedToBand"
+            @location-toggle="refreshToolbar"
+        />
 
         <BookDragGhost
             v-if="draggedItem?.type === 'book'"
             :book="draggedItem.item"
             :mode="dragMode"
+            :x="pointer.x"
+            :y="pointer.y"
+        />
+
+        <DecorationDragGhost
+            v-else-if="draggedItem?.type === 'decoration'"
+            :decoration="draggedItem.item"
             :x="pointer.x"
             :y="pointer.y"
         />
